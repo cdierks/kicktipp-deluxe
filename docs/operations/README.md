@@ -1,4 +1,4 @@
-# Betriebsreferenz für Kicktipp Deluxe 5.0.0
+# Betriebsreferenz für Kicktipp Deluxe 6.0.1
 
 Diese Referenz beschreibt den operativen Betrieb von `kicktipp-deluxe` für zwei Fälle:
 

@@ -502,5 +502,10 @@ export function MatchListMobile({ matches }: { matches: MatchdayMatchRow[] }) {
 
 export function MatchdayPanel({ model }: { model: MatchdayPageViewModel }) {
   const orderedMatches = useMemo(() => [...model.matches].sort((a, b) => new Date(a.kickoff).getTime() - new Date(b.kickoff).getTime()), [model.matches])
-  return <div className="space-y-6"><div className="grid gap-6 min-[1180px]:grid-cols-[minmax(0,2fr)_minmax(340px,1fr)]"><MatchdaySummary model={model} /><MatchdayRanking ranking={model.ranking} beforeDeadline={!model.header.deadlinePassed} /></div>{orderedMatches.length ? <><MatchListTableDesktop matches={orderedMatches} /><MatchListMobile matches={orderedMatches} /><div className="flex flex-wrap gap-3 text-xs text-secondary-text" aria-label="Punkte-Legende"><span>Exakt <PointsToken points={4} small /></span><span>Tordifferenz <PointsToken points={3} small /></span><span>Tendenz <PointsToken points={2} small /></span><span>Daneben <PointsToken points={0} small /></span></div></> : <p className="surface-raised rounded-2xl p-6">Für diesen Spieltag sind noch keine Spiele verfügbar</p>}</div>
+  return <div className="space-y-6"><div className="grid gap-6 min-[1180px]:grid-cols-[minmax(0,2fr)_minmax(340px,1fr)]"><MatchdaySummary model={model} /><MatchdayRanking ranking={model.ranking} beforeDeadline={!model.header.deadlinePassed} /></div>{orderedMatches.length ? <><MatchListTableDesktop matches={orderedMatches} /><MatchListMobile matches={orderedMatches} /><ul className="matchday-points-legend" aria-label="Punkte-Legende">
+          <li><PointsToken points={4} small /><span>Exakt</span></li>
+          <li><PointsToken points={3} small /><span>Tordifferenz</span></li>
+          <li><PointsToken points={2} small /><span>Tendenz</span></li>
+          <li><PointsToken points={0} small /><span>Daneben</span></li>
+        </ul></> : <p className="surface-raised rounded-2xl p-6">Für diesen Spieltag sind noch keine Spiele verfügbar</p>}</div>
 }

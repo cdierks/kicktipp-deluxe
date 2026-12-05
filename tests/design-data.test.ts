@@ -53,6 +53,17 @@ test('end labels stay separated for 2, 8 and 12 players', () => {
   }
 })
 
+test('end labels use the chart domain and separate tied or zero totals', () => {
+  const labels = layoutEndLabels([{ value: 50 }], 240, 22, 100)
+  assert.equal(labels[0].top, 109)
+  for (const value of [0, 100]) {
+    const height = 12 * 22 + 70 - 48
+    const tied = layoutEndLabels(Array.from({ length: 12 }, () => ({ value })), height, 22, 100)
+    assert.ok(tied.every(label => label.top >= 0 && label.top <= height - 22))
+    assert.ok(tied.every((label, index) => index === 0 || label.top - tied[index - 1].top >= 22))
+  }
+})
+
 test('stored palette colors stay exact on every surface', () => {
   assert.equal(userTone('#FDE100', 'light'), '#FDE100')
   assert.equal(userTone('#FDE100', 'dark'), '#FDE100')

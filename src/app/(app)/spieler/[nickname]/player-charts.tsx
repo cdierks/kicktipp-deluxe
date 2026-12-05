@@ -1,131 +1,76 @@
 'use client'
 
-import {
-  LineChart,
-  Line,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-} from 'recharts'
+import { LineChart, Line, XAxis, YAxis, CartesianGrid } from 'recharts'
 import { ChartContainer, ChartTooltip } from '@/components/ui/chart'
-import { formatPercent } from '@/lib/number-format'
+import { DistributionChart } from '@/components/distribution-chart'
+import type { DistributionEntry } from '@/components/distribution-chart'
+import './player-charts.css'
 
 export interface LinePoint {
   st: string
   cumulative: number
+  points: number
 }
 
-export interface QualitySlice {
-  name: string
-  value: number
-  pct: number
-  color: string
-}
+export type QualitySlice = DistributionEntry
 
-const TICK_STYLE = {
-  fontSize: 12,
-  fill: 'var(--muted-foreground)',
-  fontFamily: 'var(--font-sans)',
-} as const
+const TICK_STYLE = { fontSize: 12, fontFamily: 'var(--font-sans)' } as const
 
-export function PlayerCharts({
-  lineData,
-  qualityData,
-  lineColor,
-}: {
+export function PlayerCharts({ lineData, qualityData, lineColor }: {
   lineData: LinePoint[]
   qualityData: QualitySlice[]
   lineColor: string
 }) {
+  const latest = lineData.at(-1)
   return (
-    <div className="grid gap-4">
-      {qualityData.length > 0 && (
-        <div className="surface-raised overflow-hidden rounded-xl p-4">
-          <h2 className="mb-4 text-base font-semibold text-foreground">
-            Tippqualität
-          </h2>
-          <div className="space-y-3">
-            {qualityData.map((entry) => (
-              <div key={entry.name} className="grid grid-cols-[minmax(0,1fr)_3.5rem] items-center gap-3">
-                <div className="min-w-0">
-                  <div className="mb-1.5 flex items-center gap-2 text-xs">
-                    <span className="h-3 w-3 shrink-0 rounded-sm" style={{ backgroundColor: entry.color }} />
-                    <span className="truncate text-foreground">{entry.name}</span>
-                    <span className="ml-auto shrink-0 text-muted-foreground">{entry.value}</span>
-                  </div>
-                  <div className="h-2.5 overflow-hidden rounded-full bg-muted">
-                    <div
-                      className="h-full rounded-full transition-[width]"
-                      style={{ width: `${formatPercent(entry.pct)}`, backgroundColor: entry.color }}
-                      aria-hidden="true"
-                    />
-                  </div>
-                </div>
-                <span className="text-right text-xs font-medium text-muted-foreground">
-                  {formatPercent(entry.pct)}
-                </span>
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
-
-      {lineData.length > 1 && (
-        <div className="surface-raised overflow-hidden rounded-xl p-4">
-          <h2 className="mb-4 text-base font-semibold text-foreground">
-            Saison-Verlauf
-          </h2>
-          <ChartContainer
-            config={{}}
-            className="h-[220px] w-full aspect-auto"
-            role="img"
-            aria-label="Kumulativer Punkteverlauf des Spielers nach Spieltag"
-          >
-            <LineChart accessibilityLayer={false} data={lineData} margin={{ top: 4, right: 8, left: -16, bottom: 0 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
-              <XAxis dataKey="st" tick={TICK_STYLE} tickLine={false} axisLine={false} />
-              <YAxis tick={TICK_STYLE} tickLine={false} axisLine={false} />
-              <ChartTooltip
-                content={({ active, payload, label }) => {
+    <div className="grid min-w-0 gap-6">
+      <section className="surface-raised min-w-0 rounded-xl p-4">
+        <h2 className="text-base font-semibold">Saisonverlauf</h2>
+        <p className="mb-4 mt-1 text-sm text-muted-foreground">Punkte insgesamt nach jedem gewerteten Spieltag</p>
+        {latest ? <>
+          <div className="player-season-chart rounded-xl bg-well-surface p-3 text-neutral-100 sm:p-4">
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-2 text-sm">
+              <span className="flex items-center gap-2"><span className="h-0.5 w-6" style={{ backgroundColor: lineColor }} aria-hidden="true" />Gesamtpunkte</span>
+              <span className="font-semibold tabular-nums">{latest.cumulative} P · {latest.st}</span>
+            </div>
+            <p className="mb-1 text-xs text-neutral-300">Punkte</p>
+            <ChartContainer config={{}} className="h-64 w-full aspect-auto" aria-label="Kumulativer Punkteverlauf des Spielers nach Spieltag">
+              <LineChart accessibilityLayer data={lineData} margin={{ top: 10, right: 12, left: 0, bottom: 8 }}>
+                <CartesianGrid vertical={false} strokeOpacity={.5} />
+                <XAxis dataKey="st" tick={TICK_STYLE} tickLine={false} axisLine={false} minTickGap={24} interval="preserveStartEnd" tickMargin={10} />
+                <YAxis domain={[0, (max: number) => Math.max(10, Math.ceil(max / 10) * 10)]} allowDecimals={false} width={40} tick={TICK_STYLE} tickLine={false} axisLine={false} />
+                <ChartTooltip cursor={{ stroke: 'var(--color-neutral-300)', strokeDasharray: '4 4' }} content={({ active, payload, label }) => {
                   if (!active || !payload?.length) return null
-                  return (
-                    <div className="rounded-lg border border-border bg-popover px-3 py-2 shadow-md text-xs">
-                      <p className="mb-1 font-semibold text-muted-foreground">
-                        {label}
-                      </p>
-                      <p className="font-bold text-foreground">
-                        {payload[0].value} Pkt gesamt
-                      </p>
-                    </div>
-                  )
-                }}
-              />
-              <Line
-                type="monotone"
-                dataKey="cumulative"
-                stroke={lineColor}
-                strokeWidth={2.5}
-                dot={false}
-                activeDot={{ r: 4, fill: lineColor }}
-              />
-            </LineChart>
-          </ChartContainer>
-          <table className="sr-only">
-            <caption>Kumulativer Punkteverlauf des Spielers nach Spieltag</caption>
-            <thead>
-              <tr><th scope="col">Spieltag</th><th scope="col">Gesamtpunkte</th></tr>
-            </thead>
-            <tbody>
-              {lineData.map((point) => (
-                <tr key={point.st}>
-                  <th scope="row">{point.st}</th>
-                  <td>{point.cumulative}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
+                  const point = payload[0].payload as LinePoint
+                  return <div className="max-w-[75vw] rounded-lg border border-border bg-popover px-3 py-2 text-xs text-popover-foreground">
+                    <p className="mb-2 font-semibold">{label}</p>
+                    <p className="font-semibold">{point.cumulative} Punkte insgesamt</p>
+                    <p className="mt-1">+{point.points} Punkte am Spieltag</p>
+                  </div>
+                }} />
+                <Line type="linear" dataKey="cumulative" name="Gesamtpunkte" stroke={lineColor} strokeWidth={3} isAnimationActive={false}
+                  dot={props => props.index === lineData.length - 1 ? <circle key={props.key} cx={props.cx} cy={props.cy} r={4} fill={lineColor} stroke="var(--well)" strokeWidth={2} /> : <g key={props.key} />}
+                  activeDot={{ r: 5, fill: lineColor, stroke: 'var(--well)', strokeWidth: 2 }} />
+              </LineChart>
+            </ChartContainer>
+          </div>
+          <details className="mt-3 text-sm">
+            <summary className="min-h-11 cursor-pointer py-3 font-medium focus-visible:outline-2 focus-visible:outline-ring">Alle Spieltage als Tabelle</summary>
+            <div className="overflow-x-auto rounded-lg focus-visible:outline-2 focus-visible:outline-ring" role="region" aria-label="Saisonverlauf als Tabelle" tabIndex={0}>
+              <table className="w-full text-left text-sm tabular-nums [&_th]:p-3 [&_td]:p-3">
+                <caption className="sr-only">Punkte am Spieltag und kumulativer Punkteverlauf</caption>
+                <thead><tr><th scope="col">Spieltag</th><th scope="col" className="text-right">Punkte</th><th scope="col" className="text-right">Gesamt</th></tr></thead>
+                <tbody>{lineData.map(point => <tr key={point.st} className="border-t border-border"><th scope="row" className="whitespace-nowrap font-medium">{point.st}</th><td className="text-right">{point.points}</td><td className="text-right">{point.cumulative}</td></tr>)}</tbody>
+              </table>
+            </div>
+          </details>
+        </> : <p className="rounded-lg bg-muted px-4 py-6 text-sm text-muted-foreground">Sobald ein Spieltag gewertet ist, erscheint hier der Punkteverlauf.</p>}
+      </section>
+      <section className="surface-raised min-w-0 rounded-xl p-4">
+        <h2 className="text-base font-semibold">Tippqualität</h2>
+        <p className="mb-4 mt-1 text-sm text-muted-foreground">Gewertete Tipps nach Trefferart · Punkte ohne Joker-Bonus</p>
+        {qualityData.length > 0 ? <DistributionChart data={qualityData} caption="Trefferarten der gewerteten Tipps" /> : <p className="rounded-lg bg-muted px-4 py-6 text-sm text-muted-foreground">Noch keine gewerteten Tipps in dieser Saison.</p>}
+      </section>
     </div>
   )
 }

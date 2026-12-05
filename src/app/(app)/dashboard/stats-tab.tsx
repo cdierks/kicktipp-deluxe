@@ -1,6 +1,6 @@
 'use client'
 
-import { useMemo, useState, useEffect } from 'react'
+import { useMemo, useState, useEffect, useRef } from 'react'
 import { motion, useReducedMotion } from 'framer-motion'
 import { listStagger, panelEnter } from '@/lib/motion'
 import Link from 'next/link'
@@ -34,6 +34,8 @@ import { HeroPanel, PlayerAvatar } from '@/components/design-primitives'
 import type { CSSProperties } from 'react'
 import { layoutEndLabels } from '@/lib/chart-labels'
 import { formatDecimal, formatPercent } from '@/lib/number-format'
+import './stats-charts.css'
+import { DistributionChart } from '@/components/distribution-chart'
 import { IconChartBar, IconTrophy, IconScale, IconPokerChip } from '@/components/app-icons'
 
 /* ── Exported types (used in page.tsx) ── */
@@ -114,9 +116,9 @@ const HIT_COLORS = {
 
 const JOKER_COLORS = {
   fail: 'var(--chart-miss)',
-  outcome: 'var(--chart-joker-outcome)',
-  diff: 'var(--chart-joker-diff)',
-  exact: 'var(--chart-joker-exact)',
+  outcome: HIT_COLORS.outcome,
+  diff: HIT_COLORS.diff,
+  exact: HIT_COLORS.exact,
 }
 
 const LINE_PATTERNS = [undefined, '7 3', '2 3', '9 3 2 3', '5 2 1 2'] as const
@@ -159,10 +161,10 @@ function buildPieData(
   const total = t.exact + t.diff + t.outcome + t.miss
   if (!total) return []
   return [
-    { name: 'Exakt (4P)',     value: t.exact,   pct: Math.round((t.exact / total) * 100),   color: HIT_COLORS.exact },
-    { name: 'Differenz (3P)', value: t.diff,    pct: Math.round((t.diff / total) * 100),    color: HIT_COLORS.diff },
-    { name: 'Tendenz (2P)',   value: t.outcome, pct: Math.round((t.outcome / total) * 100), color: HIT_COLORS.outcome },
-    { name: 'Falsch (0P)',    value: t.miss,    pct: Math.round((t.miss / total) * 100),    color: HIT_COLORS.miss },
+    { name: 'Exakt (4P)',     value: t.exact,   pct: (t.exact / total) * 100,   color: HIT_COLORS.exact },
+    { name: 'Differenz (3P)', value: t.diff,    pct: (t.diff / total) * 100,    color: HIT_COLORS.diff },
+    { name: 'Tendenz (2P)',   value: t.outcome, pct: (t.outcome / total) * 100, color: HIT_COLORS.outcome },
+    { name: 'Falsch (0P)',    value: t.miss,    pct: (t.miss / total) * 100,    color: HIT_COLORS.miss },
   ]
 }
 
@@ -180,11 +182,11 @@ function buildJokerBreakdownData({
   const total = miss + outcome + diff + exact
   if (!total) return []
   return [
-    { key: 'miss', name: 'Erfolglos (0P)', value: miss, pct: Math.round((miss / total) * 100), color: JOKER_COLORS.fail },
-    { key: 'outcome', name: 'Tendenz (4P)', value: outcome, pct: Math.round((outcome / total) * 100), color: JOKER_COLORS.outcome },
-    { key: 'diff', name: 'Differenz (6P)', value: diff, pct: Math.round((diff / total) * 100), color: JOKER_COLORS.diff },
-    { key: 'exact', name: 'Exakt (8P)', value: exact, pct: Math.round((exact / total) * 100), color: JOKER_COLORS.exact },
-  ].filter((entry) => entry.value > 0)
+    { key: 'miss', name: 'Erfolglos (0P)', value: miss, pct: (miss / total) * 100, color: JOKER_COLORS.fail },
+    { key: 'outcome', name: 'Tendenz (4P)', value: outcome, pct: (outcome / total) * 100, color: JOKER_COLORS.outcome },
+    { key: 'diff', name: 'Differenz (6P)', value: diff, pct: (diff / total) * 100, color: JOKER_COLORS.diff },
+    { key: 'exact', name: 'Exakt (8P)', value: exact, pct: (exact / total) * 100, color: JOKER_COLORS.exact },
+  ]
 }
 
 function buildLineData(seasonStats: SeasonMatchdayStat[], users: User[]) {
@@ -276,15 +278,15 @@ function ChartTooltipContent({
 }) {
   if (!active || !payload?.length) return null
   return (
-    <div className="rounded-lg border border-border bg-popover px-3 py-2 shadow-md text-xs font-sans">
+    <div className="max-w-[min(20rem,80vw)] rounded-lg border border-border bg-popover px-3 py-2 text-xs text-popover-foreground font-sans">
       {label && (
         <p className="mb-1 font-semibold">{label}</p>
       )}
-      {payload.map((e) => (
-        <div key={e.name} className="flex items-center gap-2">
+      {[...payload].sort((a, b) => b.value - a.value).map((e) => (
+        <div key={e.name} className="flex items-center gap-2 py-1">
           <span className="h-2 w-2 rounded-full" style={{ backgroundColor: e.color }} />
-          <span className="text-muted-foreground">{userMap.get(e.name) ?? e.name}</span>
-          <span className="ml-auto font-semibold">{e.value}</span>
+          <span className="min-w-0 break-words">{userMap.get(e.name) ?? e.name}</span>
+          <span className="ml-auto font-semibold">{e.value} P</span>
         </div>
       ))}
     </div>
@@ -301,8 +303,8 @@ function AccessibleSeriesTable({
   users: User[]
 }) {
   return (
-    <table className="sr-only">
-      <caption>{caption}</caption>
+    <details className="mt-3 text-sm"><summary className="min-h-11 cursor-pointer py-3 font-medium focus-visible:outline-2 focus-visible:outline-ring">Alle Werte als Tabelle</summary><div className="overflow-x-auto rounded-lg focus-visible:outline-2 focus-visible:outline-ring" role="region" aria-label={caption} tabIndex={0}><table className="w-full text-left text-xs tabular-nums [&_th]:whitespace-nowrap [&_th]:p-3 [&_td]:p-3 [&_tbody_tr]:border-t [&_tbody_tr]:border-border">
+      <caption className="sr-only">{caption}</caption>
       <thead>
         <tr>
           <th scope="col">Spieltag</th>
@@ -317,7 +319,7 @@ function AccessibleSeriesTable({
           </tr>
         ))}
       </tbody>
-    </table>
+    </table></div></details>
   )
 }
 
@@ -339,6 +341,16 @@ export function StatsTab({
   const [selectedJokerUserId, setSelectedJokerUserId] = useState(currentUserId)
   const [focusedUserId, setFocusedUserId] = useState<string | null>(null)
   const shouldReduce = useReducedMotion()
+  const chartRef = useRef<HTMLDivElement>(null)
+  const [wideChart, setWideChart] = useState(false)
+
+  useEffect(() => {
+    const element = chartRef.current
+    if (!element) return
+    const observer = new ResizeObserver(([entry]) => setWideChart(entry.contentRect.width >= 600))
+    observer.observe(element)
+    return () => observer.disconnect()
+  }, [view, seasonStats.length])
 
   useEffect(() => {
     if (!matchdayUnlocked) setView('saison')
@@ -519,8 +531,9 @@ export function StatsTab({
   }, [seasonStats, users, seasonPointsMap])
 
   /* ── Derived display values ── */
-  const chartHeight = Math.max(240, users.length * 22 + 20)
-  const endLabels = layoutEndLabels(users.map(user => ({ id: user.id, nickname: user.nickname, value: Number(seasonData.lineData.at(-1)?.[user.id] ?? 0) })), chartHeight - 20)
+  const chartHeight = Math.max(260, users.length * 22 + 70)
+  const chartMax = Math.max(10, Math.ceil(Math.max(0, ...seasonData.lineData.flatMap(row => users.map(user => Number(row[user.id] ?? 0)))) / 10) * 10)
+  const endLabels = layoutEndLabels(users.map(user => ({ id: user.id, nickname: user.nickname, value: Number(seasonData.lineData.at(-1)?.[user.id] ?? 0) })), chartHeight - 48, 22, chartMax)
   const activeAccuracy = view === 'spieltag' ? matchdayAccuracy : seasonData.accuracy
   const pieData = useMemo(() => buildPieData(activeAccuracy), [activeAccuracy])
   const activeRisk = view === 'spieltag' ? mdKpis.risk : seasonData.risk
@@ -564,11 +577,11 @@ export function StatsTab({
   }, [currentUserId, jokerUserOptions, selectedJokerUserId])
 
   return (
-    <div className="space-y-6 2xl:space-y-8">
+    <div className="min-w-0 space-y-6 2xl:space-y-8">
 
       {/* ── Toggle ── */}
       <div
-        className="flex w-fit items-center gap-1 rounded-lg border border-border bg-muted p-0.5"
+        className="flex min-h-11 w-fit items-center gap-1 rounded-lg border border-border bg-muted p-0.5"
         role="group"
         aria-label="Statistikzeitraum"
       >
@@ -582,7 +595,7 @@ export function StatsTab({
             disabled={v === 'spieltag' && !matchdayUnlocked}
             onClick={() => setView(v)}
             className={cn(
-              'h-8 rounded-md px-3 text-xs font-semibold transition-all',
+              'min-h-11 rounded-md px-3 text-xs font-semibold transition-all',
               view === v
                 ? 'bg-background text-foreground shadow-sm hover:bg-background'
                 : 'text-muted-foreground hover:text-foreground',
@@ -670,13 +683,13 @@ export function StatsTab({
                     <span className="font-medium text-foreground">Auswärts</span>
                     <span className="font-semibold text-foreground">{formatPercent(activeRisk.away)}</span>
                   </div>
-                  <div className="h-1.5 overflow-hidden rounded-full bg-lime-100 dark:bg-lime-900">
-                    <div className="h-full rounded-full bg-secondary" style={{ width: `${activeRisk.away}%` }} />
+                  <div className="h-1.5 overflow-hidden rounded-full bg-muted">
+                    <div className="h-full rounded-full bg-coral-400" style={{ width: `${activeRisk.away}%` }} />
                   </div>
                 </div>
                 <div className="px-1 py-1">
                   <div className="mb-1 flex items-center justify-between gap-3 text-xs font-sans">
-                    <span className="font-medium text-muted-foreground">Unentsch.</span>
+                    <span className="font-medium text-muted-foreground">Remis</span>
                     <span className="font-semibold text-muted-foreground">{formatPercent(activeRisk.draw)}</span>
                   </div>
                   <div className="h-1.5 overflow-hidden rounded-full bg-muted">
@@ -701,55 +714,59 @@ export function StatsTab({
         </motion.div>
       )}
 
-      {view === 'saison' && seasonStats.length > 1 && (
-        <section className="surface-raised rounded-2xl p-4"><h2 className="mb-3 text-xl">Saisonverlauf</h2>
-          <div className="on-well overflow-x-auto rounded-xl bg-well-surface p-4 text-neutral-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring" role="region" aria-label="Saisonverlauf horizontal scrollen" tabIndex={0}>
-            <div className="min-w-[620px] md:min-w-0">
-            <div className="mb-3 flex flex-wrap gap-2" role="group" aria-label="Spieler im Saisonverlauf">{users.map((u, index) => <button key={u.id} type="button" aria-pressed={focusedUserId === u.id} onClick={() => setFocusedUserId(focusedUserId === u.id ? null : u.id)} className="flex min-h-11 items-center gap-1 rounded-lg border border-neutral-700 px-2 text-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime-300" style={{ '--uc-dark': userColorMap.get(u.id) ?? userTone(fallbackUserColor(index), 'dark') } as CSSProperties}><span className="size-2 rounded-full bg-(--uc-dark)" />{u.nickname}</button>)}</div>
-            <div className="relative"><ChartContainer config={{}} className="w-full aspect-auto" style={{ height: chartHeight }} role="img" aria-label="Kumulativer Punkteverlauf aller Spieler nach Spieltag">
-              <LineChart accessibilityLayer data={seasonData.lineData} margin={{ top: 8, right: 138, left: -12, bottom: 0 }}><CartesianGrid stroke="var(--color-neutral-700)" strokeOpacity={.35} /><XAxis dataKey="st" tick={{ ...TICK_STYLE, fill: 'var(--color-neutral-300)' }} tickLine={false} axisLine={false} /><YAxis tick={{ ...TICK_STYLE, fill: 'var(--color-neutral-300)' }} tickLine={false} axisLine={false} /><ChartTooltip content={tooltipContent} />{users.map((u, index) => <Line key={u.id} type="monotone" dataKey={u.id} name={u.id} stroke={userColorMap.get(u.id)} strokeOpacity={focusedUserId && focusedUserId !== u.id ? .18 : 1} strokeWidth={u.id === currentUserId || focusedUserId === u.id ? 3 : 2} strokeDasharray={LINE_PATTERNS[index % LINE_PATTERNS.length]} dot={false} activeDot={{ r: 4 }} />)}</LineChart>
-            </ChartContainer><div className="pointer-events-none absolute right-0 top-2 w-32" style={{ height: chartHeight - 20 }} aria-hidden="true">{endLabels.map(label => <span key={label.id} className="absolute right-0 max-w-32 truncate text-xs" style={{ top: label.top, color: userColorMap.get(label.id) }} title={`${label.nickname}: ${label.value}`}>{label.nickname} {label.value}</span>)}</div></div>
-            <div className="mt-2 flex flex-wrap gap-3 text-xs">{users.map(u => <span key={u.id} className="max-w-36 truncate">{u.nickname}: {seasonData.lineData.at(-1)?.[u.id] ?? 0}</span>)}</div>
+      {view === 'saison' && seasonStats.length > 0 && (
+        <section className="surface-raised min-w-0 rounded-xl p-4">
+          <h2 className="text-base font-semibold">Saisonverlauf</h2>
+          <p className="mb-4 mt-1 text-sm text-muted-foreground">Punkte insgesamt · Spieler antippen, um ihren Verlauf hervorzuheben</p>
+          <div ref={chartRef} className="stats-season-chart on-well min-w-0 rounded-xl bg-well-surface p-3 text-neutral-100 sm:p-4">
+            <div className="mb-4 grid grid-cols-1 gap-2 min-[400px]:grid-cols-2 lg:grid-cols-3" role="group" aria-label="Spieler im Saisonverlauf">
+              {users.map((u, index) => (
+                <button key={u.id} type="button" aria-pressed={focusedUserId === u.id}
+                  onClick={() => setFocusedUserId(focusedUserId === u.id ? null : u.id)}
+                  className={cn('flex min-h-11 min-w-0 items-center gap-2 rounded-lg border px-3 py-2 text-left text-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime-300', focusedUserId === u.id ? 'border-neutral-100 bg-neutral-800' : 'border-neutral-600 hover:bg-neutral-800')}>
+                  <svg width="28" height="12" className="shrink-0" aria-hidden="true"><path d="M0 6h28" stroke={userColorMap.get(u.id)} strokeWidth="3" strokeDasharray={LINE_PATTERNS[index % LINE_PATTERNS.length]} /></svg>
+                  <span className="min-w-0 break-words">{u.nickname}{u.id === currentUserId ? ' (du)' : ''}</span>
+                  <span className="ml-auto shrink-0 tabular-nums">{seasonData.lineData.at(-1)?.[u.id] ?? 0} P</span>
+                </button>
+              ))}
             </div>
-          </div><AccessibleSeriesTable caption="Kumulativer Punkteverlauf aller Spieler nach Spieltag" data={seasonData.lineData} users={users} />
+            <div className="relative">
+              <p className="mb-1 text-xs text-neutral-300">Punkte</p>
+              <ChartContainer config={{}} className="w-full aspect-auto" style={{ height: chartHeight }} aria-label="Kumulativer Punkteverlauf aller Spieler nach Spieltag">
+                <LineChart accessibilityLayer data={seasonData.lineData} margin={{ top: 8, right: wideChart ? 138 : 10, left: 0, bottom: 8 }}>
+                  <CartesianGrid vertical={false} stroke="var(--color-neutral-700)" strokeOpacity={.5} />
+                  <XAxis dataKey="st" tick={TICK_STYLE} tickLine={false} axisLine={false} minTickGap={24} interval="preserveStartEnd" tickMargin={10} />
+                  <YAxis domain={[0, chartMax]} allowDecimals={false} width={40} tick={TICK_STYLE} tickLine={false} axisLine={false} />
+                  <ChartTooltip content={tooltipContent} cursor={{ stroke: 'var(--color-neutral-300)', strokeDasharray: '4 4' }} />
+                  {[...users].sort((a, b) => Number(a.id === (focusedUserId ?? currentUserId)) - Number(b.id === (focusedUserId ?? currentUserId))).map(u => {
+                    const index = users.findIndex(user => user.id === u.id)
+                    return <Line key={u.id} type="linear" dataKey={u.id} name={u.id} stroke={userColorMap.get(u.id)} strokeOpacity={focusedUserId && focusedUserId !== u.id ? .18 : 1} strokeWidth={u.id === currentUserId || focusedUserId === u.id ? 3 : 2} strokeDasharray={LINE_PATTERNS[index % LINE_PATTERNS.length]} isAnimationActive={false} dot={props => props.index === seasonData.lineData.length - 1 ? <circle key={props.key} cx={props.cx} cy={props.cy} r={4} fill={userColorMap.get(u.id)} stroke="var(--well)" strokeWidth={2} /> : <g key={props.key} />} activeDot={{ r: 5, stroke: 'var(--well)', strokeWidth: 2 }} />
+                  })}
+                </LineChart>
+              </ChartContainer>
+              {wideChart && <div className="pointer-events-none absolute right-0 top-7 w-32" style={{ height: chartHeight - 48 }} aria-hidden="true">
+                {endLabels.map(label => <span key={label.id} className="absolute right-0 flex w-32 items-center gap-1 text-xs" style={{ top: label.top, opacity: focusedUserId && focusedUserId !== label.id ? .3 : 1 }}><span className="size-2 shrink-0 rounded-full" style={{ backgroundColor: userColorMap.get(label.id) }} /><span className="truncate">{label.nickname}</span><span className="ml-auto tabular-nums">{label.value}</span></span>)}
+              </div>}
+            </div>
+          </div>
+          <AccessibleSeriesTable caption="Kumulativer Punkteverlauf aller Spieler nach Spieltag" data={seasonData.lineData} users={users} />
         </section>
       )}
 
       {(pieData.length > 0 || selectedJokerUser) && (
-        <div className="grid gap-6 xl:grid-cols-2 2xl:gap-8">
+        <div className="grid min-w-0 gap-6 xl:grid-cols-2 2xl:gap-8">
           {pieData.length > 0 && (
-            <div className="surface-raised rounded-xl p-4">
+            <div className="surface-raised min-w-0 rounded-xl p-4">
               <h2 className="mb-3 text-base font-semibold text-foreground">
                 Treffer-Verteilung
               </h2>
-              <div className="space-y-3"><div className="flex h-6 gap-0.5 overflow-hidden rounded-lg bg-muted" aria-label="Treffer-Verteilung">{pieData.filter(entry => entry.value > 0).map(entry => <span key={entry.name} style={{ width: `${entry.pct}%`, backgroundColor: entry.color }} title={`${entry.name}: ${entry.value}`} />)}</div>
-                {pieData.map((entry) => (
-                  <div key={entry.name} className="grid grid-cols-[minmax(0,1fr)_3.5rem] items-center gap-3">
-                    <div className="min-w-0">
-                      <div className="mb-1.5 flex items-center gap-2 text-xs font-sans">
-                        <span className="h-3 w-3 shrink-0 rounded-sm" style={{ backgroundColor: entry.color }} />
-                        <span className="truncate text-foreground">{entry.name}</span>
-                        <span className="ml-auto shrink-0 text-muted-foreground">{entry.value}</span>
-                      </div>
-                      <div className="h-2.5 overflow-hidden rounded-full bg-muted">
-                        <div
-                          className="h-full rounded-full transition-[width]"
-                          style={{ width: `${entry.pct}%`, backgroundColor: entry.color }}
-                          aria-hidden="true"
-                        />
-                      </div>
-                    </div>
-                    <span className="text-right text-xs font-medium text-muted-foreground">
-                      {formatPercent(entry.pct)}
-                    </span>
-                  </div>
-                ))}
-              </div>
+              <p className="mb-4 text-sm text-muted-foreground">Alle gewerteten Tipps · Punkte ohne Joker-Bonus</p>
+              <DistributionChart data={pieData} caption="Treffer-Verteilung aller gewerteten Tipps" />
             </div>
           )}
 
           {selectedJokerUser && (
-            <div className="surface-raised rounded-xl p-4">
+            <div className="surface-raised min-w-0 rounded-xl p-4">
               <div className="mb-3 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <div>
                   <h2 className="text-base font-semibold text-foreground">
@@ -775,31 +792,7 @@ export function StatsTab({
 
               {jokerBreakdownData.length > 0 ? (
                 <div className="space-y-4">
-                  <div className="py-1">
-                    <div className="flex h-6 overflow-hidden rounded-full bg-muted">
-                      {jokerBreakdownData.map((entry) => (
-                        <div
-                          key={entry.key}
-                          className="h-full transition-[width]"
-                          style={{
-                            width: `${entry.pct}%`,
-                            backgroundColor: entry.color,
-                          }}
-                          title={`${entry.name}: ${entry.value} (${formatPercent(entry.pct)})`}
-                        />
-                      ))}
-                    </div>
-                  </div>
-                  <div className="grid gap-2">
-                    {jokerBreakdownData.map((entry) => (
-                      <div key={entry.key} className="flex items-center gap-2 text-xs font-sans">
-                        <span className="h-3 w-3 rounded-sm shrink-0" style={{ backgroundColor: entry.color }} />
-                        <span className="text-foreground">{entry.name}</span>
-                        <span className="ml-auto text-muted-foreground">{entry.value}</span>
-                        <span className="w-12 text-right text-muted-foreground">{formatPercent(entry.pct)}</span>
-                      </div>
-                    ))}
-                  </div>
+                  <DistributionChart data={jokerBreakdownData} caption={`Joker-Verteilung für ${selectedJokerUser.nickname}`} />
                   <div className="grid grid-cols-2 divide-x divide-border border-t border-border pt-3">
                     <div className="px-3 py-1">
                       <p className="text-xs font-medium text-muted-foreground">Gesetzt</p>
@@ -823,7 +816,39 @@ export function StatsTab({
         </div>
       )}
 
-      {view === 'saison' && seasonData.barData.length > 0 && <section className="surface-raised rounded-2xl p-4"><h2 className="mb-3 text-xl">Punkte pro Spieltag</h2><div className="overflow-x-auto"><table className="w-full border-separate border-spacing-1 text-xs"><caption className="sr-only">Punkte je Spieler und Spieltag</caption><thead><tr><th scope="col" className="min-w-32 text-left">Spieler</th>{seasonData.barData.map(row => <th scope="col" key={String(row.st)} className="min-w-10">{row.st}</th>)}<th scope="col">Ø</th></tr></thead><tbody>{users.map(user => <tr key={user.id}><th scope="row" className="max-w-40 truncate text-left font-medium">{user.nickname}</th>{seasonData.barData.map(row => { const points = Number(row[user.id] ?? 0); const best = Math.max(...users.map(u => Number(row[u.id] ?? 0))); return <td key={String(row.st)} className="p-0"><span className={cn('matrix-cell flex h-10 min-w-10 items-center justify-center rounded-lg font-wide', points === best && 'ring-2 ring-ring')} style={{ '--heat': `${Math.min(100, Math.max(0, points / 24 * 100))}%` } as CSSProperties}>{points}</span></td> })}<td className="text-center font-wide">{(seasonData.barData.reduce((sum, row) => sum + Number(row[user.id] ?? 0), 0) / seasonData.barData.length).toLocaleString('de-DE', { maximumFractionDigits: 1 })}</td></tr>)}</tbody></table></div><AccessibleSeriesTable caption="Punkte aller Spieler pro Spieltag" data={seasonData.barData} users={users} /></section>}
+      {view === 'saison' && seasonData.barData.length > 0 && (
+        <section className="stats-points-matrix surface-raised min-w-0 rounded-xl p-4">
+          <h2 className="text-base font-semibold">Punkte pro Spieltag</h2>
+          <p className="mb-3 mt-1 text-sm text-muted-foreground">Kräftigere Fläche = mehr Punkte · Umrahmt = Bestwert des Spieltags</p>
+          <p className="mb-2 text-xs text-muted-foreground">Alle Spieltage durch seitliches Scrollen anzeigen · Ø = Durchschnitt</p>
+          <div className="isolate overflow-x-auto rounded-lg focus-visible:outline-2 focus-visible:outline-ring" role="region" aria-label="Punkte pro Spieltag, seitlich scrollbar" tabIndex={0}>
+            <table className="w-full border-separate border-spacing-1 text-sm tabular-nums">
+              <caption className="sr-only">Punkte je Spieler und Spieltag; umrahmte Werte sind Spieltagsbestwerte</caption>
+              <thead><tr>
+                <th scope="col" className="sticky left-0 z-10 min-w-28 bg-card py-2 pr-2 text-left text-xs sm:min-w-36">Spieler</th>
+                {seasonData.barData.map(row => <th scope="col" key={String(row.st)} className="min-w-12 text-xs font-medium">ST {row.st}</th>)}
+                <th scope="col" className="min-w-14 text-xs">Ø</th>
+              </tr></thead>
+              <tbody>{users.map(user => <tr key={user.id}>
+                <th scope="row" className="sticky left-0 z-10 max-w-36 bg-card py-2 pr-3 text-left text-xs font-medium"><span className="block break-words">{user.nickname}{user.id === currentUserId && <span className="text-muted-foreground"> (du)</span>}</span></th>
+                {seasonData.barData.map(row => {
+                  const points = Number(row[user.id] ?? 0)
+                  const best = Math.max(...users.map(u => Number(row[u.id] ?? 0)))
+                  const isBest = points > 0 && points === best
+                  const heat = Math.min(100, Math.max(0, points / 24 * 100))
+                  return <td key={String(row.st)} className="p-0"><span
+                    className={cn('matrix-cell flex h-11 min-w-12 items-center justify-center rounded-lg font-semibold', isBest && 'ring-2 ring-ring ring-inset')}
+                    data-light-ink={points >= 17}
+                    data-dark-ink={points >= 9}
+                    aria-label={`${points} Punkte${isBest ? ', Bestwert des Spieltags' : ''}`}
+                    style={{ '--heat': `${heat}%` } as CSSProperties}>{points}</span></td>
+                })}
+                <td className="text-center font-semibold">{formatDecimal(seasonData.barData.reduce((sum, row) => sum + Number(row[user.id] ?? 0), 0) / seasonData.barData.length)}</td>
+              </tr>)}</tbody>
+            </table>
+          </div>
+        </section>
+      )}
 
       {/* ── Accuracy-Tabelle ── */}
       {(view === 'spieltag' || seasonStats.length > 0) && (

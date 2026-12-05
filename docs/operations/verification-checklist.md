@@ -44,7 +44,7 @@ Erwartet:
 
 - aktiver und erwarteter Release sind exakt identisch;
 - Metadaten-Commit ist der freigegebene vollständige SHA und Version ist
-  `5.0.0`;
+  `6.0.1`;
 - Build-Plattform, Paketversion und Runtime stimmen mit den Metadaten überein;
 - `.env` hat Modus `600`;
 - lokaler und öffentlicher Login liefern `200`;
@@ -115,6 +115,6 @@ werden.
 
 ## Freigabestandard
 
-Version 5.0.0 ist erst betriebsseitig freigegeben, wenn Commit-Identität,
+Version 6.0.1 ist erst betriebsseitig freigegeben, wenn Commit-Identität,
 Artefaktintegrität, Backups, automatisierte Checks und fachliche Abnahme für
 denselben Stand dokumentiert sind. Cleanup erfolgt erst danach explizit.

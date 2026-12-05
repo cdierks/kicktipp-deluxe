@@ -1,7 +1,7 @@
 /** Position endpoint labels with a minimum vertical separation. */
-export function layoutEndLabels<T extends { value: number }>(items: T[], height: number, minGap = 22): Array<T & { top: number }> {
+export function layoutEndLabels<T extends { value: number }>(items: T[], height: number, minGap = 22, domainMax?: number): Array<T & { top: number }> {
   if (!items.length) return []
-  const max = Math.max(1, ...items.map(item => item.value))
+  const max = Math.max(1, domainMax ?? Math.max(...items.map(item => item.value)))
   const sorted = [...items].sort((a, b) => b.value - a.value)
   let previous = -minGap
   const placed = sorted.map(item => {
