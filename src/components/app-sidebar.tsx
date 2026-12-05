@@ -204,7 +204,7 @@ export function AppSidebar({ isAdmin, openTips }: { isAdmin: boolean; openTips: 
                       aria-label="Benutzerkonto"
                       size="lg"
                       tooltip={{ children: 'Benutzerkonto', sideOffset: 10 }}
-                      className="sidebar-account-control group/account h-14 gap-3 rounded-lg px-2.5 group-data-[collapsible=icon]:size-10! group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:p-0! group-data-[collapsible=icon]:[&>span]:hidden"
+                      className="sidebar-account-control group/account h-14 gap-3 rounded-lg px-2.5 group-data-[collapsible=icon]:size-10! group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:p-0! group-data-[collapsible=icon]:[&>span:nth-child(2)]:hidden group-data-[collapsible=icon]:[&>svg:last-child]:hidden"
                     >
                       <PlayerAvatar nickname={session.user.nickname} favoriteTeam={session.user.favoriteTeam ?? null} color={session.user.color ?? null} />
                       <span className="flex min-w-0 flex-1 flex-col text-left leading-tight">
