@@ -189,7 +189,7 @@ export function MatchdaySummary({ model }: { model: MatchdayPageViewModel }) {
           <div className="matchday-summary-fact"><span className="matchday-summary-label">Saisonrang</span><strong>{model.ranking.findIndex(player => player.isCurrentUser) + 1 || '–'}.</strong><span className="matchday-summary-detail">nach bisheriger Wertung</span></div>
         </> : <>
           <div className="matchday-summary-fact"><span className="matchday-summary-label">{isLive ? 'Rang live' : 'Rang'}</span><strong>{model.summary.myRank ? `${model.summary.myRank}.` : '–'}</strong><span className="matchday-summary-detail">von {model.summary.totalPlayers}</span></div>
-          <div className="matchday-summary-fact"><span className="matchday-summary-label">Einordnung</span><strong>{insight.value}</strong><span className="matchday-summary-detail">{insight.detail || model.summary.insight}</span></div>
+          <div className="matchday-summary-fact"><span className="matchday-summary-label">Einordnung</span><strong>{insight.value}</strong>{insight.detail && <span className="matchday-summary-detail">{insight.detail}</span>}</div>
         </>}
         <div className="matchday-summary-fact matchday-summary-joker-fact"><span className="matchday-summary-label">Joker</span><strong>{joker ? `${getClubByName(joker.teams.home)?.shortName ?? joker.teams.home} – ${getClubByName(joker.teams.away)?.shortName ?? joker.teams.away}` : '–'}</strong><span className="matchday-summary-detail">{joker ? jokerBasePoints === null ? 'Punkte offen' : `${jokerBasePoints} × 2 = ${joker.myPoints} Punkte` : 'noch nicht gesetzt'}</span></div>
       </div>
