@@ -5,18 +5,18 @@ import { Slot } from "radix-ui"
 import { cn } from "@/lib/utils"
 
 const badgeVariants = cva(
-  "inline-flex items-center justify-center rounded-full border border-transparent px-2.5 py-1 text-xs font-semibold w-fit whitespace-nowrap shrink-0 [&>svg]:size-3 gap-1 [&>svg]:pointer-events-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive transition-[color,box-shadow] overflow-hidden",
+  "inline-flex min-h-5 w-fit shrink-0 items-center justify-center gap-1 overflow-hidden whitespace-nowrap rounded-sm border px-1.5 py-0.5 text-xs font-medium leading-4 transition-colors duration-150 [&>svg]:size-3 [&>svg]:pointer-events-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background aria-invalid:border-destructive motion-reduce:transition-none",
   {
     variants: {
       variant: {
-        default: "border-pitch-300 bg-pitch-100 text-pitch-800 [a&]:hover:bg-pitch-200 dark:border-pitch-700 dark:bg-pitch-900 dark:text-pitch-100 dark:[a&]:hover:bg-pitch-800",
+        default: "border-card bg-pitch-700 text-mint [a&]:hover:bg-pitch-600 dark:border-neutral-850",
         secondary:
-          "border-lime-400 bg-secondary text-secondary-foreground [a&]:hover:bg-lime-600 [a&]:hover:text-neutral-50 dark:border-lime-700 dark:[a&]:hover:bg-lime-300 dark:[a&]:hover:text-secondary-foreground",
+          "border-transparent bg-lime-300 text-board-surface [a&]:hover:bg-lime-200",
         destructive:
-          "border-error-300 bg-error-100 text-error-900 [a&]:hover:bg-error-200 focus-visible:ring-error-300 dark:border-error-700 dark:bg-error-900 dark:text-error-100 dark:[a&]:hover:bg-error-800 dark:focus-visible:ring-error-600",
+          "border-transparent bg-error-100 text-error-900 [a&]:hover:bg-error-200 dark:bg-error-900 dark:text-error-100 dark:[a&]:hover:bg-error-800",
         outline:
-          "border-border text-foreground [a&]:hover:bg-secondary",
-        ghost: "text-muted-foreground [a&]:hover:bg-secondary [a&]:hover:text-foreground",
+          "border-control-border bg-card text-foreground [a&]:hover:bg-muted",
+        ghost: "border-transparent text-secondary-text [a&]:hover:bg-muted [a&]:hover:text-foreground",
         link: "text-primary-readable underline-offset-4 [a&]:hover:underline",
       },
     },
