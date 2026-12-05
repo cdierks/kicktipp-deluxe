@@ -170,7 +170,7 @@ export function AppSidebar({ isAdmin, openTips }: { isAdmin: boolean; openTips: 
 
           <SidebarMenu className="hidden group-data-[collapsible=icon]:flex">
             <SidebarMenuItem>
-              <DropdownMenu>
+              <DropdownMenu modal={false}>
                 <DropdownMenuTrigger asChild>
                   <SidebarMenuButton
                     aria-label="Darstellung"
@@ -198,7 +198,7 @@ export function AppSidebar({ isAdmin, openTips }: { isAdmin: boolean; openTips: 
           {session?.user && (
             <SidebarMenu>
               <SidebarMenuItem>
-                <DropdownMenu>
+                <DropdownMenu modal={false}>
                   <DropdownMenuTrigger asChild>
                     <SidebarMenuButton
                       aria-label="Benutzerkonto"
