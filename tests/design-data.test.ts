@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { buildMatchdayPageViewModel } from '../src/app/(app)/dashboard/matchday-view-model'
 import { layoutEndLabels } from '../src/lib/chart-labels'
-import { userColorDistance, userTone } from '../src/lib/user-tone'
+import { userColorDistance, userColorVars, userTone } from '../src/lib/user-tone'
 
 test('submission counts reveal no opponent predictions before the deadline for small and larger groups', () => {
   for (const playerCount of [2, 8]) {
@@ -53,9 +53,12 @@ test('end labels stay separated for 2, 8 and 12 players', () => {
   }
 })
 
-test('stored palette colors are toned for each surface without changing their hue', () => {
-  assert.match(userTone('#F57E59', 'light'), /^#[0-9a-f]{6}$/i)
-  assert.match(userTone('#F57E59', 'dark'), /^#[0-9a-f]{6}$/i)
+test('stored palette colors stay exact on every surface', () => {
+  assert.equal(userTone('#FDE100', 'light'), '#FDE100')
+  assert.equal(userTone('#FDE100', 'dark'), '#FDE100')
+  assert.equal(userTone('#F57E59', 'light'), '#F57E59')
+  assert.equal(userTone('#F57E59', 'dark'), '#F57E59')
+  assert.deepEqual(userColorVars('#FDE100'), { '--uc': '#FDE100', '--uc-dark': '#FDE100' })
   assert.equal(userColorDistance('#F57E59', '#F57E59'), 0)
   assert.ok(userColorDistance('#F57E59', '#F47D58') < 15)
 })

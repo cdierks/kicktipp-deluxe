@@ -295,7 +295,7 @@
 
   /* Mobile Navigation */
   --mobile-glass-solid: var(--color-neutral-50);
-  --mobile-glass-background: color-mix(in oklch, var(--color-neutral-50) 72%, transparent);
+  --mobile-glass-background: color-mix(in oklch, var(--color-neutral-50) 86%, transparent);
   --mobile-glass-background-reduced: var(--color-neutral-50);
   --mobile-glass-border: color-mix(in oklch, var(--color-neutral-50) 76%, transparent);
   --mobile-glass-highlight: color-mix(in oklch, var(--color-neutral-50) 84%, transparent);
@@ -360,7 +360,7 @@
   --sidebar-muted: var(--color-neutral-400);
 
   --mobile-glass-solid: var(--color-neutral-950);
-  --mobile-glass-background: color-mix(in oklch, var(--color-neutral-950) 72%, transparent);
+  --mobile-glass-background: color-mix(in oklch, var(--color-neutral-950) 86%, transparent);
   --mobile-glass-background-reduced: var(--color-neutral-950);
   --mobile-glass-border: color-mix(in oklch, var(--color-neutral-50) 22%, transparent);
   --mobile-glass-highlight: color-mix(in oklch, var(--color-neutral-50) 24%, transparent);
@@ -492,10 +492,10 @@ h1,
 
 .mobile-liquid-dock::before {
   position: absolute;
-  inset: 1px 1px auto;
-  height: 48%;
-  border-radius: 999px 999px 50% 50%;
-  background: linear-gradient(180deg, var(--mobile-glass-highlight), transparent);
+  inset: 2px 22px auto;
+  height: 1px;
+  border-radius: 999px;
+  background: var(--mobile-glass-highlight);
   content: "";
   pointer-events: none;
 }
@@ -518,7 +518,7 @@ h1,
 
 .mobile-bottom-tab:hover:not([data-active="true"]) { background: color-mix(in oklch, var(--foreground) 8%, transparent); }
 .mobile-bottom-tab[data-active="true"] {
-  background: linear-gradient(180deg, var(--color-lime-100), var(--color-lime-300) 55%, var(--color-lime-400));
+  background: var(--color-lime-300);
   box-shadow:
     inset 0 1px 0 var(--color-lime-50),
     inset 0 -1px 0 color-mix(in oklch, var(--color-lime-700) 32%, transparent),

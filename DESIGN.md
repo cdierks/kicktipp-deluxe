@@ -116,29 +116,24 @@ Ein Tendenz-Tipp mit Joker zeigt „4“, bleibt aber Mint (Stufe 2) und trägt 
 
 ### 2.4 Nutzerfarben
 
-Jeder Spieler wählt in Admin › Farben eine Farbe, die nur einmal vergeben wird. Die gespeicherte Farbe bleibt unverändert, **angepasst wird nur die Anzeige**:
-
-- In OKLCH umrechnen, Farbton (und wo möglich Chroma) behalten, Helligkeit L ins Band legen:
-  - helle Karten: L 0,45–0,70
-  - dunkle Karten, Anzeigetafel, Diagrammgrund: L 0,58–0,88
-- Liegt die Farbe schon im Band, ändert sich nichts. Außerhalb des Gamuts Chroma reduzieren.
+Jeder Spieler wählt in Admin › Farben eine Farbe, die nur einmal vergeben wird. Die gewählte Farbe bleibt in Speicherung und Anzeige exakt erhalten, auch auf hellen und dunklen Flächen. Lesbarkeit entsteht durch Beschriftung und umgebende Konturen, nicht durch Umfärben der Nutzerfarbe.
 
 Aktuelle Palette (Stand 23.11.2026):
 
-| Name | Original | auf Hell | auf Dunkel | vergeben an |
-|---|---|---|---|---|
-| Blau | `#2B7FFF` | `#2B7FFF` | `#2B7FFF` | frei |
-| Cyan | `#00B8DB` | `#1EB0D0` | `#00B8DB` | frei |
-| Emerald | `#00BC7D` | `#00BB7C` | `#00BC7D` | frei |
-| Limette | `#7CCF00` | `#6FB51D` | `#7CCF00` | frei |
-| Borussia | `#FDE100` | `#B39F16` | `#F3D928` | Michi |
-| Amber | `#FE9A00` | `#DC881B` | `#FE9A00` | frei |
-| Effzeh | `#E20613` | `#E20613` | `#E40C16` | Chrischi |
-| Pink | `#F6339A` | `#F6339A` | `#F6339A` | SachmaMainza |
-| Lila | `#AD46FF` | `#AD46FF` | `#AD46FF` | frei |
-| Indigo | `#615FFF` | `#615FFF` | `#615FFF` | frei |
-| Werder | `#1D9053` | `#1D9053` | `#1E9154` | TheWeedyWatson |
-| Mainza | `#C3141E` | `#C3141E` | `#D83231` | frei |
+| Name | Hex | vergeben an |
+|---|---|---|
+| Blau | `#2B7FFF` | frei |
+| Cyan | `#00B8DB` | frei |
+| Emerald | `#00BC7D` | frei |
+| Limette | `#7CCF00` | frei |
+| Borussia | `#FDE100` | Michi |
+| Amber | `#FE9A00` | frei |
+| Effzeh | `#E20613` | Chrischi |
+| Pink | `#F6339A` | SachmaMainza |
+| Lila | `#AD46FF` | frei |
+| Indigo | `#615FFF` | frei |
+| Werder | `#1D9053` | TheWeedyWatson |
+| Mainza | `#C3141E` | frei |
 
 **Wo die Nutzerfarbe erscheint:** Ring (2 px) um das Vereinswappen überall, wo ein Spieler genannt wird · Balken in der Rangliste · Linie im Saisonverlauf · Punkt in Legenden und Auswahlknöpfen.
 
@@ -169,7 +164,7 @@ Aktuelle Palette (Stand 23.11.2026):
 | Dunkel: Text leise auf Karte | `#97A1A1` / `#202A2A` | 5,6 : 1 |
 | Dunkel: Coral auf Karte | `#F57E59` / `#202A2A` | 5,6 : 1 |
 
-Alle Textpaare ≥ 4,5 : 1. Lime-Flächen und helle Punkte-Tokens auf Hell < 3 : 1, deshalb dunkle Schrift und feine Kontur. Nutzerfarben als Linien ≥ 3 : 1, sonst Name und Wert direkt an der Linie.
+Alle Textpaare ≥ 4,5 : 1. Lime-Flächen und helle Punkte-Tokens auf Hell < 3 : 1, deshalb dunkle Schrift und feine Kontur. Nutzerfarben unverändert verwenden; Name und Wert stehen direkt an jeder Linie, damit Farbe nicht allein die Information trägt.
 
 ---
 
@@ -260,7 +255,7 @@ Höhe 30, Radius 8, Punkt 7 px, 13 px · 500. Prüfreihenfolge:
 Dein Tipp (Lime 55 %) · Gleich wie du (`--field-soft`, Coral-Text) · Joker ×2 (Dark Green/Lime) · Bestwert (Neon/Dark Green) · Kein Tipp (Kontur) · Abgegeben (neutral, vor der Frist; Tipp selbst verdeckt mit Schloss).
 
 ### Avatar mit Farbring
-Kreis 36 (klein 26), neutrale Füllung, Wappen 24 px (klein 18), Ring `0 0 0 2px <userTone>`. Wappen = Lieblingsverein, Ring = Person.
+Kreis 36 (klein 26), neutrale Füllung, Wappen 24 px (klein 18), Ring `0 0 0 2px <Nutzerfarbe>`. Wappen = Lieblingsverein, Ring = Person.
 
 ### Ranglisten-Zeile
 Platz (125 %, 20 px) · Avatar · Name + „(du)“ (leise) · Balken 4 px in Nutzerfarbe (Breite relativ zum Ersten) · Punkte rechts (125 %, 22 px) + Unterzeile („131 Saison“ bzw. „13 am Spieltag“). Eigene Zeile hinterlegt (`--muted`). Gleichstand: gleicher Platz, nächster zählt weiter (1, 1, 3). Umschalter Spieltag/Saison.
@@ -302,7 +297,7 @@ Platz (125 %, 20 px) · Avatar · Name + „(du)“ (leise) · Balken 4 px in Nu
 ### Diagramme
 - **Form folgt Daten:** Verlauf = Linie · Anteile = ein gestapelter Balken · Spieler × Spieltag = Matrix.
 - Nutzerfarbe für Spieler, Punkte-Stufen für Treffer. Nie vermischen.
-- **Diagramme mit Nutzerfarben auf `--well`** (`#0E1919`, im grünen Panel als „Anzeigetafel“), mit dunklem Band der Nutzerfarben.
+- **Diagramme mit Nutzerfarben auf `--well`** (`#0E1919`, im grünen Panel als „Anzeigetafel“), mit unveränderten Nutzerfarben.
 - Direkt beschriften: Namen + Wert am Linienende; bei Überlappung automatisch ≥ 22 px auseinander. Legende als Auswahlknöpfe: Klick hebt eine Linie hervor, andere 18 % Deckkraft.
 - Eigene Linie 3 px, andere 2 px, eigene/fokussierte zuletzt gezeichnet.
 - Raster Text 8 %, Achsen 12 px leise, keine Punkte auf jedem Wert, nur Endpunkte (Ring in Grundfarbe).
@@ -702,18 +697,9 @@ Skalen (Markenwert jeweils exakt):
 ### Nutzerfarben im Code
 
 ```ts
-import { converter, formatHex, clampChroma } from "culori";
-
-const toOklch = converter("oklch");
-const BAND = { light: [0.45, 0.70], dark: [0.58, 0.88] } as const;
-
-/** Nutzerfarbe je Untergrund lesbar machen: Farbton bleibt, Helligkeit ins Band. */
-export function userTone(hex: string, mode: "light" | "dark"): string {
-  const c = toOklch(hex);
-  if (!c) return hex;
-  const [lo, hi] = BAND[mode];
-  const l = Math.min(hi, Math.max(lo, c.l));
-  return formatHex(clampChroma({ ...c, l }, "oklch"));
+/** Die gewählte Nutzerfarbe auf jedem Untergrund exakt beibehalten. */
+export function userTone(hex: string, _mode: "light" | "dark"): string {
+  return hex;
 }
 ```
 
@@ -729,7 +715,7 @@ export function userTone(hex: string, mode: "light" | "dark"): string {
 .dark .user-bar { background: var(--uc-dark); }
 ```
 
-Regeln: gespeicherte Farbe bleibt unverändert · Diagramme mit Nutzerfarben auf `--well` mit `--uc-dark` · nie Text in `--uc` · neue Spieler brauchen keinen Code (Liste und Farben aus den Daten).
+Regeln: gespeicherte und angezeigte Farbe bleiben unverändert · Diagramme mit Nutzerfarben auf `--well` mit `--uc-dark` · nie Text in `--uc` · neue Spieler brauchen keinen Code (Liste und Farben aus den Daten).
 
 ---
 
@@ -738,7 +724,7 @@ Regeln: gespeicherte Farbe bleibt unverändert · Diagramme mit Nutzerfarben auf
 - [ ] **Hierarchie:** genau ein grünes Panel, beantwortet die Hauptfrage
 - [ ] **Farbe:** alle Flächen aus Schiefer, jede Farbe nur in ihrer Bedeutung
 - [ ] **Du:** Lime nur für dich und die eine Hauptaktion
-- [ ] **Spieler:** Ring/Balken/Linie in angepasster Nutzerfarbe, Name daneben
+- [ ] **Spieler:** Ring/Balken/Linie in unveränderter Nutzerfarbe, Name daneben
 - [ ] **Ergebnisse:** jeder Spielstand auf der Anzeigetafel, nichts anderes darauf
 - [ ] **Zahlen:** 125 % breit, proportionale Ziffern, Formate aus Kapitel 7
 - [ ] **Raster:** alle Maße auf 4 px, gleiche Elemente gleich groß, Radien verschachtelt
