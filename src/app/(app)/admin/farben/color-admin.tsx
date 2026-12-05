@@ -70,7 +70,7 @@ export function ColorAdmin({ colors }: { colors: PaletteColor[] }) {
           </TableHeader>
           <TableBody>
             {colors.map((c) => (
-              <TableRow key={c.id} className="bg-card" style={{ '--uc': userTone(c.hex, 'light'), '--uc-dark': userTone(c.hex, 'dark') } as CSSProperties}>
+              <TableRow key={c.id} className="bg-card dark:bg-neutral-850" style={{ '--uc': userTone(c.hex, 'light'), '--uc-dark': userTone(c.hex, 'dark') } as CSSProperties}>
                 <TableCell>
                   <span
                     className="inline-block h-7 w-7 rounded-full border border-border bg-(--uc)"
