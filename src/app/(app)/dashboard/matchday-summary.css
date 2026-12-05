@@ -38,6 +38,7 @@
 .matchday-summary-legend i { width: 10px; height: 10px; flex: none; border-radius: 3px; }
 .matchday-summary-legend strong { color: var(--hero-foreground); font-weight: 600; }
 @media (max-width: 759px) {
+  .matchday-switcher[role="group"] { display: none; }
   .matchday-summary { min-height: 0; gap: 14px; padding: 18px 18px 16px; border-radius: 20px; }
   .matchday-summary-heading { min-height: 20px; font-size: 14px; }
   .matchday-summary-main { grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); gap: 16px; align-items: stretch; }
