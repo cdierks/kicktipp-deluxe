@@ -445,7 +445,7 @@ export function MatchListTableDesktop({ matches }: { matches: MatchdayMatchRow[]
     <section className="matchday-list-desktop surface-raised" aria-label="Alle Spiele im Vergleich">
       <div className="matchday-list-heading"><div><p>{matches.length} {matches.length === 1 ? 'Partie' : 'Partien'} · {firstDay === lastDay ? firstDay : `${firstDay} bis ${lastDay}`}</p><h2>Alle Spiele im Vergleich</h2></div><Button type="button" variant="outline" size="sm" onClick={() => setExpandedIds(expandedIds.length === matches.length ? [] : matches.map(match => match.id))}><IconChevronRight className="mr-1 size-4 rotate-90" />{expandedIds.length === matches.length ? 'Alle schließen' : 'Alle aufklappen'}</Button></div>
       <div className="overflow-hidden">
-        <Table className="matchday-table table-fixed" containerClassName="overflow-x-auto rounded-none">
+        <Table className="matchday-table table-fixed" containerClassName="overflow-x-clip rounded-none">
         <colgroup><col className="matchday-col-time" /><col className="matchday-col-game" /><col className="matchday-col-score" /><col className="matchday-col-tip" /><col className="matchday-col-points" /><col className="matchday-col-comparison" /><col className="matchday-col-toggle" /></colgroup>
         <TableHeader>
           <TableRow>
