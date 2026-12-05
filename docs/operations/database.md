@@ -2,7 +2,7 @@
 
 ## Laufzeit und Verbindung
 
-Kicktipp Deluxe 6.0.1 verwendet Prisma 7 mit dem MariaDB-Adapter und eine
+Kicktipp Deluxe 6.0.2 verwendet Prisma 7 mit dem MariaDB-Adapter und eine
 MySQL-kompatible Datenbank. `DATABASE_URL` muss eine vollständige
 `mysql://`-URL mit Host, Benutzer und Datenbankname sein; ohne Port gilt `3306`.
 

@@ -2,7 +2,7 @@
 
 ## Laufzeitprofil
 
-Kicktipp Deluxe 6.0.1 ist eine serverseitig gerenderte Next.js-App mit App
+Kicktipp Deluxe 6.0.2 ist eine serverseitig gerenderte Next.js-App mit App
 Router, Prisma 7, NextAuth und MariaDB/MySQL.
 
 Erforderlich sind:
