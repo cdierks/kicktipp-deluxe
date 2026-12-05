@@ -293,13 +293,13 @@
   --sidebar-border: color-mix(in oklch, var(--color-mint) 10%, transparent);
   --sidebar-ring: var(--color-lime-300);
 
-  /* Mobile Navigation: ruhige, durchscheinende Schieferfläche */
+  /* Mobile Navigation */
   --mobile-glass-solid: var(--color-neutral-50);
-  --mobile-glass-background: color-mix(in oklch, var(--color-neutral-50) 76%, transparent);
+  --mobile-glass-background: color-mix(in oklch, var(--color-neutral-50) 72%, transparent);
   --mobile-glass-background-reduced: var(--color-neutral-50);
-  --mobile-glass-border: var(--border);
-  --mobile-glass-highlight: transparent;
-  --mobile-glass-shadow: transparent;
+  --mobile-glass-border: color-mix(in oklch, var(--color-neutral-50) 76%, transparent);
+  --mobile-glass-highlight: color-mix(in oklch, var(--color-neutral-50) 84%, transparent);
+  --mobile-glass-shadow: color-mix(in oklch, var(--color-neutral-950) 24%, transparent);
   --mobile-lens-background: var(--you-soft);
   --mobile-lens-highlight: transparent;
 
@@ -360,8 +360,11 @@
   --sidebar-muted: var(--color-neutral-400);
 
   --mobile-glass-solid: var(--color-neutral-950);
-  --mobile-glass-background: color-mix(in oklch, var(--color-neutral-950) 78%, transparent);
+  --mobile-glass-background: color-mix(in oklch, var(--color-neutral-950) 72%, transparent);
   --mobile-glass-background-reduced: var(--color-neutral-950);
+  --mobile-glass-border: color-mix(in oklch, var(--color-neutral-50) 22%, transparent);
+  --mobile-glass-highlight: color-mix(in oklch, var(--color-neutral-50) 24%, transparent);
+  --mobile-glass-shadow: color-mix(in oklch, var(--color-neutral-950) 64%, transparent);
 
   --table-meister: var(--color-lime-300);
   --table-cl: var(--color-neon-400);
@@ -460,7 +463,7 @@ h1,
 
 }
 
-/* Schwebende mobile Navigation ohne Glasreflexe. */
+/* Schwebende mobile Navigation mit weicher Glasoberfläche. */
 .mobile-bottom-navigation {
   bottom: calc(12px + env(safe-area-inset-bottom));
   padding-left: max(12px, env(safe-area-inset-left));
@@ -475,16 +478,29 @@ h1,
   max-width: 30rem;
   height: 72px;
   padding: 6px;
-  border: 1px solid color-mix(in oklch, var(--foreground) 12%, transparent);
+  border: 1px solid var(--mobile-glass-border);
   border-radius: 999px;
   background: var(--mobile-glass-background);
-  box-shadow: 0 12px 32px color-mix(in oklch, var(--color-neutral-950) 16%, transparent);
-  backdrop-filter: blur(36px);
-  -webkit-backdrop-filter: blur(36px);
+  box-shadow:
+    inset 0 1px 0 var(--mobile-glass-highlight),
+    inset 0 -1px 0 color-mix(in oklch, var(--foreground) 8%, transparent),
+    0 6px 12px -5px var(--mobile-glass-shadow),
+    0 18px 36px -12px var(--mobile-glass-shadow);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
 }
 
-.dark .mobile-liquid-dock { box-shadow: none; }
-.mobile-bottom-nav-grid { display: grid; height: 100%; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
+.mobile-liquid-dock::before {
+  position: absolute;
+  inset: 1px 1px auto;
+  height: 48%;
+  border-radius: 999px 999px 50% 50%;
+  background: linear-gradient(180deg, var(--mobile-glass-highlight), transparent);
+  content: "";
+  pointer-events: none;
+}
+
+.mobile-bottom-nav-grid { position: relative; z-index: 1; display: grid; height: 100%; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
 
 
 .mobile-bottom-tab {
@@ -501,7 +517,14 @@ h1,
 }
 
 .mobile-bottom-tab:hover:not([data-active="true"]) { background: color-mix(in oklch, var(--foreground) 8%, transparent); }
-.mobile-bottom-tab[data-active="true"] { background: var(--color-lime-300); color: var(--color-board); }
+.mobile-bottom-tab[data-active="true"] {
+  background: linear-gradient(180deg, var(--color-lime-100), var(--color-lime-300) 55%, var(--color-lime-400));
+  box-shadow:
+    inset 0 1px 0 var(--color-lime-50),
+    inset 0 -1px 0 color-mix(in oklch, var(--color-lime-700) 32%, transparent),
+    0 3px 8px color-mix(in oklch, var(--color-neutral-950) 16%, transparent);
+  color: var(--color-board);
+}
 .mobile-bottom-badge { position: absolute; top: -5px; right: -13px; display: inline-flex; min-width: 18px; height: 18px; align-items: center; justify-content: center; padding-inline: 3px; border-radius: 999px; background: var(--color-coral-400); color: var(--color-board); font-size: 10px; font-weight: 700; line-height: 1; }
 
 .mobile-bottom-tab:active {
@@ -615,10 +638,12 @@ h1,
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
   }
+  .mobile-liquid-dock::before { display: none; }
 }
 
 @media (prefers-reduced-transparency: reduce) {
   .mobile-liquid-dock { background: var(--mobile-glass-solid); backdrop-filter: none; -webkit-backdrop-filter: none; }
+  .mobile-liquid-dock::before { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
