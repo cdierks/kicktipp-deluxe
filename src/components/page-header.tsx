@@ -21,7 +21,7 @@ export function PageHeader({
   return (
     <header
       className={cn(
-        'grid gap-4 border-b border-border pb-4 sm:pb-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end',
+        'grid gap-4 border-b border-border pb-4 sm:pb-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center',
         !hasIdentityVisual && !aside && 'max-lg:sr-only',
         !hasIdentityVisual && aside && 'max-lg:border-0 max-lg:pb-0',
         className,
@@ -31,15 +31,15 @@ export function PageHeader({
         {leading && <div className="shrink-0">{leading}</div>}
         <div className="min-w-0">
           {eyebrow && (
-            <div className="text-sm font-medium text-primary-readable">
+            <div className="text-xs font-medium text-secondary-text">
               {eyebrow}
             </div>
           )}
-          <h1 className={cn('text-4xl font-wide leading-[1.04] text-foreground sm:text-5xl', eyebrow && 'mt-1')}>
+          <h1 className={cn('text-2xl font-semibold leading-8 text-foreground sm:text-[32px] sm:leading-10', eyebrow && 'mt-1')}>
             {title}
           </h1>
           {description && (
-            <div className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground">
+            <div className="mt-1 max-w-2xl text-sm leading-6 text-secondary-text sm:text-base">
               {description}
             </div>
           )}
