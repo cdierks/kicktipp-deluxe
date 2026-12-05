@@ -434,7 +434,7 @@ export function MatchListTableDesktop({ matches }: { matches: MatchdayMatchRow[]
       <div className="overflow-hidden">
         <Table className="matchday-table table-fixed" containerClassName="overflow-x-clip rounded-none">
         <colgroup><col className="matchday-col-time" /><col className="matchday-col-game" /><col className="matchday-col-score" /><col className="matchday-col-tip" /><col className="matchday-col-points" /><col className="matchday-col-comparison" /><col className="matchday-col-toggle" /></colgroup>
-        <TableHeader>
+        <TableHeader className="matchday-table-header">
           <TableRow>
             <TableHead>Anpfiff</TableHead>
             <TableHead>Spiel</TableHead>
@@ -456,7 +456,7 @@ export function MatchListTableDesktop({ matches }: { matches: MatchdayMatchRow[]
                 <MatchCell match={match} isExpanded={isExpanded} onToggle={() => toggle(match.id)} />
                 {isExpanded && (
                   <TableRow id={`match-details-${match.id}`} className="matchday-detail-row">
-                    <TableCell colSpan={7} className="p-0">
+                    <TableCell colSpan={7} className="matchday-detail-cell">
                       <MatchRowDetails match={match} />
                     </TableCell>
                   </TableRow>
