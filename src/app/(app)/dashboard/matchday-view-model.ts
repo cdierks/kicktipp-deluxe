@@ -78,6 +78,7 @@ export interface MatchdayPageViewModel {
     daysUntilDeadline: number
     prevMatchdayNumber: number | null
     nextMatchdayNumber: number | null
+    lastMatchdayNumber: number
     showTipCta: boolean
   }
   summary: MatchdaySummaryData
@@ -462,6 +463,7 @@ export function buildMatchdayPageViewModel({
       daysUntilDeadline: Math.max(0, Math.ceil((matchday.tippDeadline.getTime() - now.getTime()) / 86400000)),
       prevMatchdayNumber,
       nextMatchdayNumber,
+      lastMatchdayNumber: sortedMatchdays.at(-1)?.matchdayNumber ?? matchday.matchdayNumber,
       showTipCta: !deadlinePassed && matchday.status === 'ACTIVE',
     },
     summary: {

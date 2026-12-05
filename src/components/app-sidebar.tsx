@@ -149,7 +149,7 @@ export function AppSidebar({ isAdmin, openTips }: { isAdmin: boolean; openTips: 
           <div
             role="group"
             aria-label="Darstellung"
-            className="sidebar-theme-track grid grid-cols-3 gap-1 rounded-lg bg-neutral-100 p-1 dark:bg-neutral-900 group-data-[collapsible=icon]:hidden"
+            className="sidebar-theme-track grid grid-cols-3 gap-1 rounded-[10px] p-1 group-data-[collapsible=icon]:hidden"
           >
             {themeItems.map((item) => (
               <Button
@@ -160,7 +160,7 @@ export function AppSidebar({ isAdmin, openTips }: { isAdmin: boolean; openTips: 
                 aria-label={item.label}
                 title={item.label}
                 data-active={activeTheme === item.value}
-                className="sidebar-theme-segment h-11 w-full rounded-md text-neutral-600 focus-visible:ring-sidebar-ring dark:text-neutral-300"
+                className="sidebar-theme-segment h-11 w-full rounded-lg focus-visible:ring-sidebar-ring"
                 onClick={() => setTheme(item.value)}
               >
                 <item.icon className="size-4" strokeWidth={1.6} />
@@ -213,7 +213,7 @@ export function AppSidebar({ isAdmin, openTips }: { isAdmin: boolean; openTips: 
                           {isAdmin ? 'Administrator' : 'Spieler'}
                         </span>
                       </span>
-                      <IconChevronRight className="size-4 shrink-0 text-neutral-500 transition-transform duration-150 group-data-[state=open]/account:rotate-90 dark:text-neutral-400" strokeWidth={1.6} />
+                      <IconChevronRight className="size-4 shrink-0 text-sidebar-muted transition-transform duration-150 group-data-[state=open]/account:rotate-90" strokeWidth={1.6} />
                     </SidebarMenuButton>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent

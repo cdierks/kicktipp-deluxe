@@ -18,7 +18,7 @@ export function BrandLockup({
       <span
         className={cn(
           'brand-mark relative flex shrink-0 items-center justify-center bg-lime-300 text-board-surface',
-          compact ? 'size-10 rounded-xl' : 'size-11 rounded-xl',
+          compact ? 'size-10 rounded-full' : 'size-11 rounded-full',
         )}
       >
         <IconBallFootball className="size-6" strokeWidth={1.6} aria-hidden="true" />
