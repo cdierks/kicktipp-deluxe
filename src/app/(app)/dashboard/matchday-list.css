@@ -11,12 +11,13 @@
 .matchday-col-points { width: 108px; }
 .matchday-col-comparison { width: 300px; }
 .matchday-col-toggle { width: 48px; }
-.matchday-table thead { background: var(--muted); }
-.matchday-table thead th { height: 40px; padding: 0 12px; color: var(--secondary-text); font-size: 13px; font-weight: 400; }
+.matchday-table thead { background: var(--board); }
+.matchday-table thead th { height: 40px; padding: 0 12px; color: var(--board-foreground); font-size: 13px; font-weight: 500; }
 .matchday-table thead th:first-child, .matchday-table tbody td:first-child { padding-left: 24px; }
 .matchday-table tbody tr { border-color: var(--border); }
-.matchday-day-row, .matchday-day-row:hover { background: var(--card); }
-.matchday-day-row td { height: 56px; padding-top: 14px; padding-bottom: 4px; }
+.matchday-day-row, .matchday-day-row:hover { background: var(--color-neutral-200); }
+.dark .matchday-day-row, .dark .matchday-day-row:hover { background: var(--color-neutral-800); }
+.matchday-day-row td { height: 56px; padding-top: 0; padding-bottom: 0; }
 .matchday-day-row td strong { font-size: 14px; font-weight: 600; }
 .matchday-day-row td span { float: right; color: var(--secondary-text); font-size: 13px; }
 .matchday-game-row { height: 84px; background: var(--card); }
@@ -39,7 +40,7 @@
 .matchday-detail-toggle:hover { background: var(--muted); }
 .matchday-detail-toggle:focus-visible, .matchday-mobile-game:focus-visible { outline: 2px solid var(--ring); outline-offset: -3px; }
 .matchday-detail-row, .matchday-detail-row:hover { background: var(--muted); }
-.matchday-detail-grid { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1.15fr); gap: 20px; padding: 0 24px 24px 116px; }
+.matchday-detail-grid { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1.15fr); gap: 20px; padding: 24px 24px 24px 116px; }
 .matchday-detail-card { min-width: 0; min-height: 310px; padding: 20px; border: 1px solid var(--border); border-radius: 14px; background: var(--card); }
 .matchday-detail-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
 .matchday-detail-heading h3 { font-size: 15px; }
@@ -88,7 +89,8 @@
   .matchday-mobile-list-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
   .matchday-mobile-list-heading h2 { font-size: 20px; }
   .matchday-mobile-list-heading > span { color: var(--secondary-text); font-size: 12px; }
-  .matchday-mobile-day { margin-top: 18px; padding: 2px 0 8px; color: var(--secondary-text); font-size: 13px; font-weight: 600; }
+  .matchday-mobile-day { display: flex; min-height: 44px; align-items: center; margin: 18px -20px 0; padding: 8px 20px; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); background: var(--color-neutral-200); color: var(--foreground); font-size: 13px; font-weight: 600; }
+  .dark .matchday-mobile-day { background: var(--color-neutral-800); }
   .matchday-mobile-game { display: block; width: 100%; min-height: 116px; padding: 4px 0 0; border-bottom: 1px solid var(--border); text-align: left; }
   .matchday-mobile-game:hover { background: var(--muted); }
   .matchday-mobile-game-main { display: grid; grid-template-columns: 48px minmax(0,1fr) 60px 36px; align-items: center; gap: 8px; min-height: 62px; }
