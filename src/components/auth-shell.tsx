@@ -15,7 +15,7 @@ export function AuthShell({
   return (
     <div className="flex min-h-svh items-center justify-center px-4 py-8">
       <div className="w-full max-w-xl">
-        <Card className="relative overflow-hidden gap-0 py-0">
+        <Card className="relative overflow-hidden gap-0 rounded-[36px] py-0 sm:rounded-[44px]">
           <CardContent className="p-5 sm:p-7">
           <div className="flex items-start justify-between gap-4 rounded-2xl bg-hero p-5 text-hero-foreground">
             <div>
