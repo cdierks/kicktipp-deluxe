@@ -1,4 +1,4 @@
-# Kicktipp Deluxe 6.0.1
+# Kicktipp Deluxe 6.0.2
 
 Bundesliga-Tippspiel für private Freundesrunden – als moderne Web-App mit Echtzeit-Synchronisation, Statistiken und Spieler-Profilen.
 

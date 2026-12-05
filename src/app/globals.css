@@ -293,15 +293,13 @@
   --sidebar-border: color-mix(in oklch, var(--color-mint) 10%, transparent);
   --sidebar-ring: var(--color-lime-300);
 
-  /* Mobile Navigation: flach statt Glas */
+  /* Mobile Navigation: transparentes Material, deckende Auswahl. */
   --mobile-glass-solid: var(--color-neutral-50);
-  --mobile-glass-background: color-mix(in oklch, var(--color-neutral-50) 42%, transparent);
+  --mobile-glass-background: color-mix(in oklch, var(--color-neutral-50) 20%, transparent);
   --mobile-glass-background-reduced: var(--color-neutral-50);
-  --mobile-glass-border: color-mix(in oklch, var(--color-neutral-50) 76%, transparent);
-  --mobile-glass-highlight: color-mix(in oklch, var(--color-neutral-50) 84%, transparent);
-  --mobile-glass-shadow: color-mix(in oklch, var(--color-neutral-950) 24%, transparent);
-  --mobile-lens-background: var(--you-soft);
-  --mobile-lens-highlight: transparent;
+  --mobile-glass-border: var(--border);
+  --mobile-dock-shadow: 0 3px 8px rgb(12 19 19 / 22%), 0 14px 28px rgb(12 19 19 / 32%);
+  --mobile-indicator-shadow: 0 2px 6px rgb(12 19 19 / 24%);
 
   /* Bundesliga-Tabelle */
   --table-meister: var(--color-lime-300);
@@ -360,11 +358,11 @@
   --sidebar-muted: var(--color-neutral-400);
 
   --mobile-glass-solid: var(--color-neutral-950);
-  --mobile-glass-background: var(--color-neutral-950);
+  --mobile-glass-background: color-mix(in oklch, var(--color-neutral-950) 20%, transparent);
   --mobile-glass-background-reduced: var(--color-neutral-950);
   --mobile-glass-border: var(--border);
-  --mobile-glass-highlight: transparent;
-  --mobile-glass-shadow: transparent;
+  --mobile-dock-shadow: 0 4px 10px rgb(0 0 0 / 65%), 0 18px 38px rgb(0 0 0 / 80%);
+  --mobile-indicator-shadow: 0 3px 8px rgb(0 0 0 / 50%);
 
   --table-meister: var(--color-lime-300);
   --table-cl: var(--color-neon-400);
@@ -500,30 +498,30 @@
   max-width: 30rem;
   height: 72px;
   padding: 6px;
-  border: 1px solid var(--mobile-glass-border);
+  border: 1px solid transparent;
   border-radius: 999px;
   background: var(--mobile-glass-background);
-  box-shadow:
-    inset 0 1px 0 var(--mobile-glass-highlight),
-    inset 0 -1px 0 color-mix(in oklch, var(--foreground) 8%, transparent),
-    0 6px 12px -5px var(--mobile-glass-shadow),
-    0 18px 36px -12px var(--mobile-glass-shadow);
+  box-shadow: var(--mobile-dock-shadow);
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
 }
 
-.mobile-liquid-dock::before {
+.mobile-bottom-nav-grid { position: relative; z-index: 1; display: grid; height: 100%; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
+
+.mobile-bottom-indicator {
   position: absolute;
-  inset: 2px 22px auto;
-  height: 1px;
-  border-radius: 999px;
-  background: var(--mobile-glass-highlight);
-  content: "";
+  inset: 0 auto 0 0;
+  width: calc((100% - 12px) / 4);
   pointer-events: none;
 }
 
-.mobile-bottom-nav-grid { position: relative; z-index: 1; display: grid; height: 100%; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
-
+.mobile-bottom-indicator-surface {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  background: var(--color-lime-300);
+  box-shadow: var(--mobile-indicator-shadow);
+}
 
 .mobile-bottom-tab {
   min-height: 58px;
@@ -540,39 +538,12 @@
 
 .mobile-bottom-tab:hover:not([data-active="true"]) { background: color-mix(in oklch, var(--foreground) 8%, transparent); }
 .mobile-bottom-tab[data-active="true"] {
-  background: var(--color-lime-300);
-  box-shadow:
-    inset 0 1px 0 var(--color-lime-50),
-    inset 0 -1px 0 color-mix(in oklch, var(--color-lime-700) 32%, transparent),
-    0 3px 8px color-mix(in oklch, var(--color-neutral-950) 16%, transparent);
   color: var(--color-board);
-}
-
-.dark .mobile-liquid-dock,
-.dark .mobile-bottom-tab[data-active="true"] {
-  box-shadow: none;
-}
-
-.dark .mobile-liquid-dock {
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
-}
-
-.dark .mobile-liquid-dock::before {
-  display: none;
 }
 .mobile-bottom-badge { position: absolute; top: -5px; right: -13px; display: inline-flex; min-width: 18px; height: 18px; align-items: center; justify-content: center; padding-inline: 3px; border-radius: 999px; background: var(--color-coral-400); color: var(--color-board); font-size: 10px; font-weight: 700; line-height: 1; }
 
 .mobile-bottom-tab:active {
   transform: scale(0.97);
-}
-
-.mobile-navigation-lens {
-  z-index: 0;
-  background: var(--mobile-lens-background);
-  box-shadow:
-    inset 0 1px 0 var(--mobile-lens-highlight),
-    0 1px 2px var(--mobile-glass-shadow);
 }
 
 .mobile-account-trigger[data-active="true"] {
@@ -673,12 +644,10 @@
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
   }
-  .mobile-liquid-dock::before { display: none; }
 }
 
 @media (prefers-reduced-transparency: reduce) {
   .mobile-liquid-dock { background: var(--mobile-glass-solid); backdrop-filter: none; -webkit-backdrop-filter: none; }
-  .mobile-liquid-dock::before { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
