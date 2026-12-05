@@ -1,4 +1,4 @@
-.matchday-list-desktop { overflow: hidden; border-radius: 20px; }
+.matchday-list-desktop { container-type: inline-size; overflow: hidden; border-radius: 20px; }
 .matchday-list-heading { display: flex; min-height: 82px; align-items: center; justify-content: space-between; gap: 16px; padding: 18px 24px; border-bottom: 1px solid var(--border); }
 .matchday-list-heading p { color: var(--secondary-text); font-size: 13px; }
 .matchday-list-heading h2 { margin-top: 2px; font-size: 21px; line-height: 1.15; }
@@ -70,7 +70,7 @@
 .matchday-marker-you { background: var(--you-soft); color: var(--you); }
 .matchday-marker-best { background: var(--color-neon-400); color: var(--color-board); }
 .matchday-list-mobile { display: none; }
-@media (min-width: 760px) and (max-width: 1179px) {
+@container (max-width: 1100px) {
   .matchday-col-time { width: 76px; }
   .matchday-col-score { width: 84px; }
   .matchday-col-tip { width: 76px; }
