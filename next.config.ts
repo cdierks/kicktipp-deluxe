@@ -1,6 +1,9 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  allowedDevOrigins: process.env.NEXTAUTH_URL
+    ? [new URL(process.env.NEXTAUTH_URL).hostname]
+    : [],
   output: 'standalone',
   poweredByHeader: false,
   experimental: {
