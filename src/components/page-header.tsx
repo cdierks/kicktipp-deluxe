@@ -27,23 +27,23 @@ export function PageHeader({
         className,
       )}
     >
-      <div className={cn('flex min-w-0 items-start gap-4', !hasIdentityVisual && 'max-lg:sr-only')}>
-        {leading && <div className="shrink-0">{leading}</div>}
-        <div className="min-w-0">
-          {eyebrow && (
-            <div className="text-xs font-medium text-secondary-text">
-              {eyebrow}
-            </div>
-          )}
-          <h1 className={cn('text-2xl font-semibold leading-8 text-foreground sm:text-[32px] sm:leading-10', eyebrow && 'mt-1')}>
+      <div className={cn('min-w-0', !hasIdentityVisual && 'max-lg:sr-only')}>
+        {eyebrow && (
+          <div className={cn('text-xs font-medium text-secondary-text', hasIdentityVisual && 'page-header-identity-copy')}>
+            {eyebrow}
+          </div>
+        )}
+        <div className={cn('page-header-title-row', eyebrow && 'mt-1')}>
+          {leading && <div className="shrink-0">{leading}</div>}
+          <h1 className="min-w-0 text-2xl font-semibold leading-8 text-foreground sm:text-[32px] sm:leading-10">
             {title}
           </h1>
-          {description && (
-            <div className="mt-1 max-w-2xl text-sm leading-6 text-secondary-text sm:text-base">
-              {description}
-            </div>
-          )}
         </div>
+        {description && (
+          <div className={cn('mt-1 max-w-2xl text-sm leading-6 text-secondary-text sm:text-base', hasIdentityVisual && 'page-header-identity-copy')}>
+            {description}
+          </div>
+        )}
       </div>
       {aside && <div className="w-full lg:w-auto lg:justify-self-end">{aside}</div>}
     </header>

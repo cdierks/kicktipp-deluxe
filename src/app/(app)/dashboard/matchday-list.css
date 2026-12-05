@@ -71,6 +71,9 @@
 .matchday-marker-you { background: var(--you-soft); color: var(--you); }
 .matchday-marker-best { background: var(--color-neon-400); color: var(--color-board); }
 .matchday-list-mobile { display: none; }
+.matchday-points-legend { display: flex; flex-wrap: wrap; gap: 12px 24px; margin: 0; padding: 0; list-style: none; color: var(--secondary-text); font-size: 12px; line-height: 1.4; }
+.matchday-points-legend > li { display: flex; align-items: center; gap: 8px; }
+.matchday-points-legend .points-token { flex: none; }
 @container (max-width: 1100px) {
   .matchday-col-time { width: 76px; }
   .matchday-col-score { width: 84px; }
@@ -85,6 +88,7 @@
   .matchday-table td.matchday-detail-cell { padding-left: 24px; }
 }
 @media (max-width: 759px) {
+  .matchday-points-legend { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 16px; padding-block: 20px 16px; }
   .matchday-list-desktop { display: none; }
   .matchday-list-mobile { display: block; margin: 0 -16px; padding: 14px 20px 20px; background: var(--card); color: var(--foreground); }
   .matchday-mobile-list-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }

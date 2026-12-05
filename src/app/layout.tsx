@@ -10,8 +10,13 @@ export const metadata: Metadata = {
   description: 'Bundesliga-Tippspiel für Freunde',
   manifest: '/site.webmanifest',
   icons: {
-    icon: { url: '/icon.svg', sizes: 'any', type: 'image/svg+xml' },
-    shortcut: '/icon.svg',
+    icon: [
+      { url: '/favicon.ico', sizes: '16x16 32x32 48x48', type: 'image/x-icon' },
+      { url: '/favicon-96x96.png', sizes: '96x96', type: 'image/png' },
+      { url: '/icon.svg', sizes: 'any', type: 'image/svg+xml' },
+    ],
+    shortcut: '/favicon.ico',
+    apple: { url: '/apple-touch-icon.png', sizes: '180x180', type: 'image/png' },
   },
   appleWebApp: {
     capable: true,
@@ -36,6 +41,7 @@ export default function RootLayout({
   return (
     <html lang="de" suppressHydrationWarning>
       <body className={"antialiased"}>
+        <div className="ios-status-bar-fix" aria-hidden="true" />
         <Providers>
           <TooltipProvider>
             {children}

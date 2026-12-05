@@ -1,4 +1,4 @@
-# Kicktipp Deluxe 5.0.0
+# Kicktipp Deluxe 6.0.1
 
 Bundesliga-Tippspiel für private Freundesrunden – als moderne Web-App mit Echtzeit-Synchronisation, Statistiken und Spieler-Profilen.
 
@@ -96,6 +96,11 @@ CRON_SECRET=dein-cron-secret
 SEED_ADMIN_EMAIL=dein-admin@deine-domain.de
 SEED_ADMIN_PASSWORD=ein-einzigartiges-starkes-passwort
 ```
+
+Wenn du die lokale App über ein anderes Gerät im WLAN öffnest, setze
+`NEXTAUTH_URL` auf die LAN-Adresse des Rechners samt Port, zum Beispiel
+`http://192.168.0.74:3000`. Starte den Entwicklungsserver danach neu und
+rufe die App auf dem anderen Gerät unter derselben Adresse auf.
 
 ---
 

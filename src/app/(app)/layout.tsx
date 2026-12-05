@@ -69,7 +69,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       <AppSidebar isAdmin={currentUser.role === 'ADMIN'} openTips={openTips} />
       <SidebarInset id="main-content" tabIndex={-1} className="content-shell-surface min-h-dvh overflow-clip min-[760px]:overflow-hidden">
         <AppHeader isAdmin={currentUser.role === 'ADMIN'} matchday={headerMatchday} />
-        <div className="app-content-body w-full flex-1 px-4 pb-[calc(5rem+env(safe-area-inset-bottom))] pt-4 min-[760px]:px-8 min-[760px]:py-6">
+        <div className="app-content-body w-full flex-1 px-4 pb-[calc(6rem+env(safe-area-inset-bottom))] pt-4 min-[760px]:px-8 min-[760px]:py-6">
           <div className="mx-auto w-full max-w-[85rem]">
             {children}
           </div>
