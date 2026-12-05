@@ -14,6 +14,7 @@ export default function LoginPage() {
   const router = useRouter()
   const [error, setError]   = useState('')
   const [loading, setLoading] = useState(false)
+  const [ready, setReady] = useState(false)
   const [registered, setRegistered] = useState(false)
   const [passwordChanged, setPasswordChanged] = useState(false)
 
@@ -21,6 +22,13 @@ export default function LoginPage() {
     const searchParams = new URLSearchParams(window.location.search)
     setRegistered(searchParams.get('registered') === '1')
     setPasswordChanged(searchParams.get('passwordChanged') === '1')
+    if (searchParams.has('password')) {
+      searchParams.delete('password')
+      searchParams.delete('email')
+      const query = searchParams.toString()
+      window.history.replaceState(null, '', `/login${query ? `?${query}` : ''}`)
+    }
+    setReady(true)
   }, [])
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
@@ -64,7 +72,7 @@ export default function LoginPage() {
             <AlertDescription>Dein Passwort wurde geändert. Bitte melde dich erneut an.</AlertDescription>
           </Alert>
         )}
-        <form onSubmit={handleSubmit} className="space-y-5">
+        <form onSubmit={handleSubmit} method="post" className="space-y-5">
           <div className="space-y-1.5">
             <Label htmlFor="email">
               E-Mail
@@ -81,10 +89,11 @@ export default function LoginPage() {
           <Button
             type="submit"
             className="w-full font-bold"
-            disabled={loading}
+            disabled={loading || !ready}
           >
             {loading ? 'Anmelden…' : 'Anmelden'}
           </Button>
+          {!ready && <p role="status" className="text-center text-sm text-muted-foreground">Anmeldung wird geladen…</p>}
         </form>
 
         <p className="mt-6 text-center text-sm text-muted-foreground">
