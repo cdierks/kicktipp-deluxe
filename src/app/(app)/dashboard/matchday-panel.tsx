@@ -94,8 +94,9 @@ export function MatchdayHeader({ model, view }: { model: MatchdayPageViewModel; 
       description={description}
       aside={
         <div className="flex flex-wrap items-center gap-2">
+          <div className="matchday-switcher" role="group" aria-label="Spieltag wählen">
           {model.header.prevMatchdayNumber ? (
-            <Button variant="outline" size="icon" className="size-11 lg:size-10" asChild>
+            <Button variant="ghost" size="icon" className="matchday-switcher-button" asChild>
               <Link
                 href={getDashboardViewHref(`/dashboard/${model.header.prevMatchdayNumber}`, view)}
                 aria-label={`Zum Spieltag ${model.header.prevMatchdayNumber}`}
@@ -103,23 +104,10 @@ export function MatchdayHeader({ model, view }: { model: MatchdayPageViewModel; 
                 <IconChevronLeft className="h-4 w-4" strokeWidth={1.5} />
               </Link>
             </Button>
-          ) : (
-            <>
-              <Button
-                type="button"
-                variant="outline"
-                size="icon"
-                className="size-11 lg:hidden"
-                aria-label="Kein vorheriger Spieltag verfügbar"
-                disabled
-              >
-                <IconChevronLeft className="h-4 w-4" strokeWidth={1.5} />
-              </Button>
-              <span className="hidden h-10 w-10 shrink-0 lg:block" aria-hidden="true" />
-            </>
-          )}
+          ) : <Button type="button" variant="ghost" size="icon" className="matchday-switcher-button" aria-label="Kein vorheriger Spieltag verfügbar" disabled><IconChevronLeft className="h-4 w-4" strokeWidth={1.5} /></Button>}
+          <span className="matchday-switcher-label"><strong>{model.header.matchdayNumber}</strong><span> von {model.header.lastMatchdayNumber}</span></span>
           {model.header.nextMatchdayNumber ? (
-            <Button variant="outline" size="icon" className="size-11 lg:size-10" asChild>
+            <Button variant="ghost" size="icon" className="matchday-switcher-button" asChild>
               <Link
                 href={getDashboardViewHref(`/dashboard/${model.header.nextMatchdayNumber}`, view)}
                 aria-label={`Zum Spieltag ${model.header.nextMatchdayNumber}`}
@@ -127,9 +115,8 @@ export function MatchdayHeader({ model, view }: { model: MatchdayPageViewModel; 
                 <IconChevronRight className="h-4 w-4" strokeWidth={1.5} />
               </Link>
             </Button>
-          ) : (
-            <span className="h-10 w-10 shrink-0" aria-hidden="true" />
-          )}
+          ) : <Button type="button" variant="ghost" size="icon" className="matchday-switcher-button" aria-label="Kein weiterer Spieltag verfügbar" disabled><IconChevronRight className="h-4 w-4" strokeWidth={1.5} /></Button>}
+          </div>
           {model.header.showTipCta && (
             <Button asChild size="sm" className="ml-1 h-11 gap-1.5 font-semibold lg:h-9">
               <Link href="/tippen">

@@ -10,9 +10,8 @@ export const metadata: Metadata = {
   description: 'Bundesliga-Tippspiel für Freunde',
   manifest: '/site.webmanifest',
   icons: {
-    icon: { url: '/favicon-96x96.png', sizes: '96x96', type: 'image/png' },
-    shortcut: '/favicon.ico',
-    apple: { url: '/apple-touch-icon.png', sizes: '180x180' },
+    icon: { url: '/icon.svg', sizes: 'any', type: 'image/svg+xml' },
+    shortcut: '/icon.svg',
   },
   appleWebApp: {
     capable: true,

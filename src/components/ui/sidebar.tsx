@@ -241,6 +241,7 @@ function Sidebar({
           className
         )}
         {...props}
+        style={{ ...props.style, width: state === "collapsed" ? SIDEBAR_WIDTH_ICON : SIDEBAR_WIDTH }}
       >
         <div
           data-sidebar="sidebar"
