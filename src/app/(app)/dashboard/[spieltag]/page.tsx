@@ -30,6 +30,7 @@ export default async function SpieltagPage({ params, searchParams }: Props) {
   // is active, the explicitly active season remains the navigation fallback.
   const activeMatchdayContext = await prisma.matchday.findFirst({
     where: { status: 'ACTIVE' },
+    orderBy: { matchdayNumber: 'asc' },
     select: { seasonId: true },
   })
   const navigationSeason = activeMatchdayContext

@@ -299,6 +299,7 @@
   --mobile-glass-background-reduced: var(--color-neutral-50);
   --mobile-glass-border: var(--border);
   --mobile-dock-shadow: 0 3px 8px rgb(12 19 19 / 22%), 0 14px 28px rgb(12 19 19 / 32%);
+  --mobile-dock-browser-shadow: 0 2px 4px rgb(12 19 19 / 22%), 0 -2px 12px -2px rgb(12 19 19 / 32%);
   --mobile-indicator-shadow: 0 2px 6px rgb(12 19 19 / 24%);
 
   /* Bundesliga-Tabelle */
@@ -362,6 +363,7 @@
   --mobile-glass-background-reduced: var(--color-neutral-950);
   --mobile-glass-border: var(--border);
   --mobile-dock-shadow: 0 4px 10px rgb(0 0 0 / 65%), 0 18px 38px rgb(0 0 0 / 80%);
+  --mobile-dock-browser-shadow: 0 2px 4px rgb(0 0 0 / 65%), 0 -2px 12px -2px rgb(0 0 0 / 60%);
   --mobile-indicator-shadow: 0 3px 8px rgb(0 0 0 / 50%);
 
   --table-meister: var(--color-lime-300);
@@ -485,7 +487,7 @@
 
 /* Schwebende mobile Navigation mit weicher Glasoberfläche. */
 .mobile-bottom-navigation {
-  bottom: calc(12px + env(safe-area-inset-bottom));
+  bottom: max(8px, env(safe-area-inset-bottom));
   padding-left: max(12px, env(safe-area-inset-left));
   padding-right: max(12px, env(safe-area-inset-right));
 }
@@ -504,6 +506,14 @@
   box-shadow: var(--mobile-dock-shadow);
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
+}
+
+/* Browser toolbars can leave only the minimum dock gap available for the shadow.
+   Let it fade within that space instead of cutting it off at the viewport edge. */
+@media (display-mode: browser) {
+  .mobile-liquid-dock {
+    box-shadow: var(--mobile-dock-browser-shadow);
+  }
 }
 
 .mobile-bottom-nav-grid { position: relative; z-index: 1; display: grid; height: 100%; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }

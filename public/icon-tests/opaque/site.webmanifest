@@ -1,0 +1,19 @@
+{
+  "id": "/icon-tests/opaque/",
+  "name": "Kicktipp Icon · Deckend",
+  "short_name": "KTD Deckend",
+  "lang": "de",
+  "start_url": "/icon-tests/opaque/index.html",
+  "scope": "/icon-tests/opaque/",
+  "display": "standalone",
+  "background_color": "#DEE5E6",
+  "theme_color": "#183132",
+  "icons": [
+    {
+      "src": "/web-app-manifest-1024x1024.png?v=2",
+      "sizes": "1024x1024",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

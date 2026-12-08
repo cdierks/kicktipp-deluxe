@@ -1,0 +1,19 @@
+{
+  "id": "/icon-tests/transparent/",
+  "name": "Kicktipp Icon · Transparent",
+  "short_name": "KTD Transparent",
+  "lang": "de",
+  "start_url": "/icon-tests/transparent/index.html",
+  "scope": "/icon-tests/transparent/",
+  "display": "standalone",
+  "background_color": "#DEE5E6",
+  "theme_color": "#183132",
+  "icons": [
+    {
+      "src": "/icon-transparent-1024-v2.png",
+      "sizes": "1024x1024",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

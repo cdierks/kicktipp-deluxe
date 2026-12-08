@@ -97,10 +97,17 @@ SEED_ADMIN_EMAIL=dein-admin@deine-domain.de
 SEED_ADMIN_PASSWORD=ein-einzigartiges-starkes-passwort
 ```
 
-Wenn du die lokale App über ein anderes Gerät im WLAN öffnest, setze
-`NEXTAUTH_URL` auf die LAN-Adresse des Rechners samt Port, zum Beispiel
-`http://192.168.0.74:3000`. Starte den Entwicklungsserver danach neu und
-rufe die App auf dem anderen Gerät unter derselben Adresse auf.
+`npm run dev` ermittelt die aktuelle private IPv4-Adresse des Rechners und
+verwendet sie automatisch für `NEXTAUTH_URL`. Die Adresse für den Zugriff vom
+iPhone oder anderen Geräten im WLAN steht beim Start unter „Lokale Anmeldung“.
+Ohne LAN-Verbindung wird `localhost` verwendet. Auch ein eigener Port wird
+berücksichtigt, etwa mit `npm run dev -- --port 3001`.
+
+Ändert sich die IP während des Betriebs, starte den Entwicklungsserver neu und
+öffne die neu ausgegebene Adresse auf dem anderen Gerät. Eine Anpassung der
+`.env` ist dafür nicht nötig. Bei mehreren Netzwerken wird die erste private
+IPv4-Adresse verwendet. Für Produktion bleibt `NEXTAUTH_URL` aus der Umgebung
+maßgeblich.
 
 ---
 
