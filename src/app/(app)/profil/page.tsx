@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import type { CSSProperties } from 'react'
-import { PlayerAvatar, Scoreboard, PointsToken, JokerMark } from '@/components/design-primitives'
+import { PlayerAvatar, RankingRow } from '@/components/design-primitives'
 import { redirect } from 'next/navigation'
 import { getSession } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
@@ -127,35 +127,34 @@ export default async function ProfilPage() {
             </div>
           </div>
 
-          <div className="surface rounded-xl p-4">
-            <p className="mb-3 text-sm font-semibold text-foreground">
-              Ansicht im Spiel
-            </p>
-            <div className="space-y-2.5">
-              <div className="flex items-center gap-2 rounded-xl bg-pitch-100 px-2.5 py-1.5 dark:bg-pitch-900">
-                {user.color && (
-                  <span
-                    className="h-2.5 w-2.5 rounded-full shrink-0 bg-(--uc) dark:bg-(--uc-dark)"
-                    style={userColorVars(user.color) as CSSProperties}
-                  />
-                )}
-                <span className="min-w-0 flex-1 truncate text-xs font-semibold text-primary-readable">{user.nickname}</span>
-                <div className="flex shrink-0 items-center gap-2">
-                  <Scoreboard result="2:1" /><PointsToken points={4} />
-                </div>
-              </div>
-              <div className="flex items-center gap-2 rounded-xl bg-muted px-2.5 py-1.5">
-                <span className="h-2.5 w-2.5 rounded-full shrink-0 bg-warning-300" />
-                <span className="min-w-0 flex-1 truncate text-xs text-muted-foreground">Mitspieler</span>
-                <div className="flex shrink-0 items-center gap-2">
-                  <Scoreboard result="3:2" /><JokerMark compact /><PointsToken points={8} tier={4} />
-                </div>
-              </div>
+          <section className="surface overflow-hidden rounded-xl" aria-labelledby="ranking-preview-title">
+            <div className="flex flex-wrap items-center justify-between gap-2 p-4">
+              <h2 id="ranking-preview-title" className="text-sm font-semibold text-foreground">
+                Ansicht in der Rangliste
+              </h2>
+              <span className="text-xs text-muted-foreground">Beispiel</span>
             </div>
-            <p className="text-xs text-muted-foreground mt-3">
-              So erscheinst du in der Übersicht und im Vergleich mit den anderen Spielern.
+            <ol aria-label="Beispiel deiner Ranglistenzeile">
+              <RankingRow
+                player={{
+                  userId: session.user.id,
+                  nickname: user.nickname,
+                  favoriteTeam: user.favoriteTeam,
+                  color: user.color,
+                  isCurrentUser: true,
+                  matchdayPoints: 12,
+                  seasonPoints: 128,
+                }}
+                rank={1}
+                mode="matchday"
+                leadingPoints={12}
+              />
+            </ol>
+            <p className="p-4 text-xs text-muted-foreground">
+              So erscheinst du mit deinem Spitznamen und deiner Spielerfarbe in der Rangliste.
+              Platzierung und Punkte sind Beispielwerte.
             </p>
-          </div>
+          </section>
 
         </div>
       </div>
