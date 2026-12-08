@@ -50,11 +50,11 @@ export default async function ProfilPage() {
       />
       <section className="flex flex-wrap items-center gap-5 rounded-2xl bg-hero p-6 text-hero-foreground" aria-label="Dein Profil">
         <PlayerAvatar nickname={user.nickname} favoriteTeam={user.favoriteTeam} color={user.color} />
-        <div className="min-w-0 flex-1"><p className="text-sm text-hero-foreground/75">Dein Profil</p><h2 className="truncate text-3xl font-wide text-lime-300">{user.nickname}</h2><p className="mt-1 text-sm text-hero-foreground/75">{club?.name ?? 'Noch kein Lieblingsclub'} · {colorLabel ?? 'Noch keine Spielerfarbe'}</p></div>
+        <div className="min-w-0 flex-1"><p className="text-sm text-hero-foreground/75">Dein Profil</p><h2 className="truncate text-3xl font-wide text-lime-300">{user.nickname}</h2><p className="mt-1 text-sm wrap-anywhere text-hero-foreground/75">{club?.name ?? 'Noch kein Lieblingsclub'} · {colorLabel ?? 'Noch keine Spielerfarbe'}</p></div>
       </section>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1.2fr)_minmax(20rem,0.8fr)] lg:items-start 2xl:gap-8">
-        <div className="space-y-6 2xl:space-y-8">
+        <div className="min-w-0 space-y-6 2xl:space-y-8">
           <div className="surface rounded-xl p-4">
             <div className="flex items-center gap-2 mb-4">
               <IconPalette className="h-4 w-4 text-primary-readable" strokeWidth={1.5} />
@@ -71,7 +71,7 @@ export default async function ProfilPage() {
           <ProfileForm user={user} />
         </div>
 
-        <div className="space-y-6 lg:sticky lg:top-24 2xl:space-y-8">
+        <div className="min-w-0 space-y-6 lg:sticky lg:top-24 2xl:space-y-8">
           <div className="surface-raised rounded-xl p-4">
             <div className="flex items-start gap-4">
               <PlayerAvatar nickname={user.nickname} favoriteTeam={user.favoriteTeam} color={user.color} />
@@ -79,10 +79,10 @@ export default async function ProfilPage() {
                 <p className="text-sm font-medium text-primary-readable">
                   Öffentliche Ansicht
                 </p>
-                <h2 className="mt-2 text-2xl font-bold tracking-tight text-foreground">
+                <h2 className="mt-2 text-2xl font-bold tracking-tight wrap-anywhere text-foreground">
                   {user.nickname}
                 </h2>
-                <p className="mt-0.5 text-sm text-muted-foreground">{user.name}</p>
+                <p className="mt-0.5 text-sm wrap-anywhere text-muted-foreground">{user.name}</p>
               </div>
             </div>
 
@@ -118,7 +118,7 @@ export default async function ProfilPage() {
             </div>
 
             <div className="mt-5">
-              <Button asChild variant="outline" size="sm" className="gap-1.5">
+              <Button asChild variant="outline" size="sm" className="h-auto min-h-11 max-w-full gap-1.5 whitespace-normal text-center">
                 <Link href={`/spieler/${user.nickname}`}>
                   <IconUser className="h-3.5 w-3.5" strokeWidth={1.5} />
                   Öffentliches Profil öffnen
@@ -140,14 +140,14 @@ export default async function ProfilPage() {
                   />
                 )}
                 <span className="min-w-0 flex-1 truncate text-xs font-semibold text-primary-readable">{user.nickname}</span>
-                <div className="grid shrink-0 grid-cols-[3.25rem_2rem] items-center gap-1.5">
+                <div className="flex shrink-0 items-center gap-2">
                   <Scoreboard result="2:1" /><PointsToken points={4} />
                 </div>
               </div>
               <div className="flex items-center gap-2 rounded-xl bg-muted px-2.5 py-1.5">
                 <span className="h-2.5 w-2.5 rounded-full shrink-0 bg-warning-300" />
                 <span className="min-w-0 flex-1 truncate text-xs text-muted-foreground">Mitspieler</span>
-                <div className="grid shrink-0 grid-cols-[3.25rem_auto_2rem] items-center gap-1.5">
+                <div className="flex shrink-0 items-center gap-2">
                   <Scoreboard result="3:2" /><JokerMark compact /><PointsToken points={8} tier={4} />
                 </div>
               </div>

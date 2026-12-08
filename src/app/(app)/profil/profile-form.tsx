@@ -93,7 +93,7 @@ export function ProfileForm({ user }: Props) {
   }
 
   return (
-    <div className="space-y-6 2xl:space-y-8">
+    <div className="@container/profile-form min-w-0 space-y-6 2xl:space-y-8">
       <div className="surface rounded-xl p-4">
         <div className="flex items-center gap-2 mb-5">
           <IconUser className="h-4 w-4 text-primary-readable" strokeWidth={1.5} />
@@ -101,8 +101,8 @@ export function ProfileForm({ user }: Props) {
             Profildaten
           </h2>
         </div>
-        <form onSubmit={handleProfile} className="grid gap-4 xl:grid-cols-2">
-          <div className="space-y-1.5 xl:col-span-2">
+        <form onSubmit={handleProfile} className="grid items-end gap-4 [&>div]:min-w-0 @min-[28rem]/profile-form:grid-cols-2">
+          <div className="space-y-1.5 @min-[28rem]/profile-form:col-span-2">
             <Label htmlFor="email">
               E-Mail
             </Label>
@@ -129,14 +129,14 @@ export function ProfileForm({ user }: Props) {
             />
           </div>
           <div className="space-y-1.5">
-            <Label>
+            <Label className="block leading-5">
               Lieblingsclub{' '}
               <span className="font-normal text-muted-foreground">(optional)</span>
             </Label>
             <ClubCombobox value={favoriteTeam} onChange={setFavoriteTeam} />
           </div>
           <div className="space-y-1.5">
-            <Label htmlFor="currentPasswordForEmail">
+            <Label htmlFor="currentPasswordForEmail" className="block leading-5">
               Aktuelles Passwort{' '}
               <span className="font-normal text-muted-foreground">(nur für E-Mail-Änderung)</span>
             </Label>
@@ -150,7 +150,7 @@ export function ProfileForm({ user }: Props) {
           <Button
             type="submit"
             disabled={profileLoading}
-            className="justify-self-start font-semibold xl:col-span-2"
+            className="justify-self-start font-semibold @min-[28rem]/profile-form:col-span-2"
           >
             {profileLoading ? 'Speichern…' : 'Speichern'}
           </Button>
@@ -164,8 +164,8 @@ export function ProfileForm({ user }: Props) {
             Passwort ändern
           </h2>
         </div>
-        <form onSubmit={handlePassword} className="grid gap-4 xl:grid-cols-2">
-          <div className="space-y-1.5 xl:col-span-2">
+        <form onSubmit={handlePassword} className="grid items-end gap-4 [&>div]:min-w-0 @min-[28rem]/profile-form:grid-cols-2">
+          <div className="space-y-1.5 @min-[28rem]/profile-form:col-span-2">
             <Label htmlFor="currentPassword">
               Aktuelles Passwort
             </Label>
@@ -186,7 +186,7 @@ export function ProfileForm({ user }: Props) {
           <Button
             type="submit"
             disabled={passwordLoading}
-            className="justify-self-start font-semibold xl:col-span-2"
+            className="justify-self-start font-semibold @min-[28rem]/profile-form:col-span-2"
           >
             {passwordLoading ? 'Ändern…' : 'Passwort ändern'}
           </Button>
