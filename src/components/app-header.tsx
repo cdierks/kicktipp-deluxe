@@ -11,7 +11,7 @@ import { SidebarTrigger } from '@/components/ui/sidebar'
 import { dashboardViewLabels, getDashboardViewHref, parseDashboardView } from '@/lib/dashboard-view'
 import { toast } from 'sonner'
 import { syncMatchday } from '@/actions/sync.actions'
-import { getHeaderSyncMatchday, type HeaderSyncMatchday } from '@/lib/header-matchday'
+import { getHeaderMatchdayNavigation, getHeaderSyncMatchday, type HeaderSyncMatchday } from '@/lib/header-matchday'
 import { MatchdaySyncButton } from '@/components/matchday-sync-control'
 
 export type AppHeaderMatchdayContext = {
@@ -72,9 +72,11 @@ export function AppHeader({ isAdmin, matchday, syncMatchdays = [] }: {
   const hasParent = segments.length > 1 && currentLabel !== rootLabel
   const matchdayNumber = root === 'dashboard' && /^\d+$/.test(segments[1] ?? '') ? Number(segments[1]) : matchday?.matchdayNumber
   const mobileTitle = view === 'spieltag' && root === 'dashboard' && matchdayNumber ? `Spieltag ${matchdayNumber}` : currentLabel
-  const matchdayIndex = matchday?.matchdayNumbers.indexOf(matchdayNumber ?? -1) ?? -1
-  const previous = matchdayIndex > 0 ? matchday?.matchdayNumbers[matchdayIndex - 1] : null
-  const next = matchdayIndex >= 0 && matchdayIndex < (matchday?.matchdayNumbers.length ?? 0) - 1 ? matchday?.matchdayNumbers[matchdayIndex + 1] : null
+  const { previous, next } = getHeaderMatchdayNavigation({
+    displayedMatchdayNumber: matchdayNumber,
+    activeMatchdayNumber: matchday?.matchdayNumber,
+    matchdayNumbers: matchday?.matchdayNumbers ?? [],
+  })
   const matchdayHref = (number: number) => getDashboardViewHref(number === matchday?.matchdayNumber ? '/dashboard' : `/dashboard/${number}`, view)
   const displayedTheme = themeMounted ? theme : 'system'
   const ThemeIcon = displayedTheme === 'light' ? Sun : displayedTheme === 'dark' ? Moon : Monitor
