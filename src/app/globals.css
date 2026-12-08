@@ -597,6 +597,33 @@
     0 2px 6px var(--color-neutral-950);
 }
 
+.mobile-matchday-arrow {
+  display: inline-flex;
+  width: 2.75rem;
+  height: 2.75rem;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.5rem;
+  color: var(--secondary-text);
+}
+
+.mobile-matchday-arrow:enabled:hover,
+a.mobile-matchday-arrow:hover {
+  background: var(--muted);
+  color: var(--foreground);
+}
+
+.mobile-matchday-arrow:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.mobile-matchday-arrow:disabled {
+  pointer-events: none;
+  opacity: 0.5;
+}
+
 .mobile-account-sheet {
   width: calc(
     100% - max(0.5rem, env(safe-area-inset-left)) -
