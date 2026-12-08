@@ -33,7 +33,14 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   if (!currentUser) redirect('/login')
   const defaultOpen = cookieStore.get('sidebar_state')?.value !== 'false'
   const submittedTips = activeMatchday ? await prisma.tip.count({ where: { userId: currentUser.id, match: { matchdayId: activeMatchday.id } } }) : 0
-  const matchdayNumbers = activeMatchday ? (await prisma.matchday.findMany({ where: { seasonId: activeMatchday.seasonId }, select: { matchdayNumber: true }, orderBy: { matchdayNumber: 'asc' } })).map(row => row.matchdayNumber) : []
+  const navigationSeasonId = activeMatchday?.seasonId
+    ?? (await prisma.season.findFirst({ where: { active: true }, select: { id: true } }))?.id
+  const navigationMatchdays = navigationSeasonId ? await prisma.matchday.findMany({
+    where: { seasonId: navigationSeasonId },
+    select: { id: true, matchdayNumber: true },
+    orderBy: { matchdayNumber: 'asc' },
+  }) : []
+  const matchdayNumbers = navigationMatchdays.map(row => row.matchdayNumber)
   const openTips = activeMatchday && !isDeadlinePassed(getEffectiveTipDeadline(activeMatchday.tippDeadline, activeMatchday.matches.map(match => match.matchDate))) ? Math.max(0, activeMatchday.matches.length - submittedTips) : 0
   const headerMatchday = activeMatchday
     ? (() => {
@@ -42,6 +49,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
           activeMatchday.matches.map((match) => match.matchDate),
         )
         return {
+        id: activeMatchday.id,
         deadlineLabel: new Intl.DateTimeFormat('de-DE', {
           day: '2-digit',
           hour: '2-digit',
@@ -68,7 +76,11 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       </a>
       <AppSidebar isAdmin={currentUser.role === 'ADMIN'} openTips={openTips} />
       <SidebarInset id="main-content" tabIndex={-1} className="content-shell-surface min-h-dvh overflow-clip min-[760px]:overflow-hidden">
-        <AppHeader isAdmin={currentUser.role === 'ADMIN'} matchday={headerMatchday} />
+        <AppHeader
+          isAdmin={currentUser.role === 'ADMIN'}
+          matchday={headerMatchday}
+          syncMatchdays={currentUser.role === 'ADMIN' ? navigationMatchdays : []}
+        />
         <div className="app-content-body w-full flex-1 px-4 pb-[calc(6rem+env(safe-area-inset-bottom))] pt-4 min-[760px]:px-8 min-[760px]:py-6">
           <div className="mx-auto w-full max-w-[85rem]">
             {children}

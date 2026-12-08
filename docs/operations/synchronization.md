@@ -54,6 +54,13 @@ Antwort fehlschlagen, statt einen teilweise gültigen Spieltag zu speichern.
 
 ## Manueller Sync
 
+Admins können den angezeigten Spieltag direkt im feststehenden Kopf der
+Spieltag-Ansicht aktualisieren, auch beim Zurückblättern. Mobil steht dafür
+ein Aktualisieren-Symbol bereit. Während des
+Syncs ist der Schnellzugriff gesperrt; nach Erfolg werden Ergebnisse
+und Punkte neu geladen. Der bisherige
+Sync-Button unter „Spieltage“ bleibt verfügbar.
+
 Die Server Action verlangt eine aktive Adminberechtigung und eine valide
 Spieltag-ID. Sinnvolle Einsatzfälle sind:
 

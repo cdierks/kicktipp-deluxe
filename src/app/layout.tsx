@@ -11,12 +11,12 @@ export const metadata: Metadata = {
   manifest: '/site.webmanifest',
   icons: {
     icon: [
-      { url: '/favicon.ico', sizes: '16x16 32x32 48x48', type: 'image/x-icon' },
-      { url: '/favicon-96x96.png', sizes: '96x96', type: 'image/png' },
-      { url: '/icon.svg', sizes: 'any', type: 'image/svg+xml' },
+      { url: '/favicon.ico?v=2', sizes: '16x16 32x32 48x48', type: 'image/x-icon' },
+      { url: '/favicon-96x96.png?v=2', sizes: '96x96', type: 'image/png' },
+      { url: '/icon.svg?v=2', sizes: 'any', type: 'image/svg+xml' },
     ],
-    shortcut: '/favicon.ico',
-    apple: { url: '/apple-touch-icon.png', sizes: '180x180', type: 'image/png' },
+    shortcut: '/favicon.ico?v=2',
+    apple: { url: '/apple-touch-icon-v2.png', sizes: '180x180', type: 'image/png' },
   },
   appleWebApp: {
     capable: true,

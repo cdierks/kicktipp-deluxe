@@ -1,0 +1,19 @@
+{
+  "id": "/icon-tests/light-transparent/",
+  "name": "Kicktipp Icon · Hell frei",
+  "short_name": "KTD Hell frei",
+  "lang": "de",
+  "start_url": "/icon-tests/light-transparent/index.html",
+  "scope": "/icon-tests/light-transparent/",
+  "display": "standalone",
+  "background_color": "#DEE5E6",
+  "theme_color": "#183132",
+  "icons": [
+    {
+      "src": "/icon-light-transparent-1024-v3.png",
+      "sizes": "1024x1024",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

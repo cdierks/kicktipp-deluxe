@@ -15,6 +15,7 @@ Die Sammlung ist bewusst als Nachschlagewerk organisiert. Sie erklärt, wie das 
 - [Runtime-Services](./runtime-services.md): `supervisord`, Web-Backend, Pfade, Logs und Erwartungswerte im Betrieb
 - [Datenbank](./database.md): MariaDB/Prisma-Betriebsreferenz, Migrationen, Seed und Datenmodell-Schwerpunkte
 - [Club-Icons](./club-icons.md): lokaler Mirror-Workflow, Fehlenden-Liste, Batch-Retries und Platzhalter
+- [Homescreen-Icons](./homescreen-icons.md): gemeinsame SVG-Quelle, Exporte und iOS-Gerätevergleich
 - [Synchronisation](./synchronization.md): OpenLigaDB-Sync, Cron-Endpunkt und betriebliche Prüfungen
 - [Troubleshooting](./troubleshooting.md): bekannte Produktionsfallen, Symptome, Ursachen und Behebungen
 - [Verifikationscheckliste](./verification-checklist.md): Minimalprüfungen nach Deploy, Rollback und Eingriffen
