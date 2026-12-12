@@ -1,2 +1,2 @@
-// After the iPhone comparison, select the winning asset and run npm run generate:icons.
-export const appleIconUrl = '/apple-touch-icon-v2.png'
+// Run npm run generate:icons after changing the Apple home screen icon.
+export const appleIconUrl = '/apple-touch-icon-light-on-dark-v3.png'

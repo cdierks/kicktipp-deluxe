@@ -2,8 +2,9 @@
 
 ## Quelle und Exporte
 
-`public/icon.svg` ist die Motivquelle des Produktionssymbols (v2).
-`public/icon-v3.svg` enthält den neuen hellen Vergleichsentwurf. Der Fußball bleibt vollständig
+`public/icon.svg` bleibt die Motivquelle für Browser und Android (v2).
+`public/icon-v3.svg` liefert das im iPhone-Vergleich ausgewählte Apple-Symbol
+„Hell deckend“ mit hellgrünem Ball auf Dunkelgrün. Der Fußball bleibt vollständig
 innerhalb der zentralen Maskable-Sicherheitszone (Kreisradius 40 % der Bildbreite).
 Das Hintergrundrechteck `icon-background` füllt die gesamte quadratische Fläche.
 Es gibt keine eingebauten Rundungen, Schatten oder Glaseffekte.
@@ -12,7 +13,7 @@ Nach Änderungen `npm run generate:icons` ausführen und die erzeugten Dateien m
 einchecken. Sharp ist eine explizite Entwicklungsabhängigkeit. Der Export erzeugt:
 
 - Apple-Touch-Icon: 180 × 180, deckendes RGB-PNG, versionierter Produktionspfad
-  `/apple-touch-icon-v2.png` und identischer Legacy-Fallback `/apple-touch-icon.png`.
+  `/apple-touch-icon-light-on-dark-v3.png` und identischer Legacy-Fallback `/apple-touch-icon.png`.
 - Manifest-Icons: 192, 512 und 1024 Pixel, jeweils deckend.
 - Favicon: SVG, 96-Pixel-PNG und ICO mit 16-/32-/48-Pixel-PNG-Frames.
 - Transparenter Vergleichskandidat: 180 und 1024 Pixel mit echtem Alpha-Kanal;
@@ -29,8 +30,8 @@ einchecken. Sharp ist eine explizite Entwicklungsabhängigkeit. Der Export erzeu
   Startadressen und jeweils genau einem Apple-Touch-Icon-Link.
 
 Die Produktionsmetadaten verwenden den versionierten Apple-Dateinamen; die
-übrigen Icon-Verweise tragen `?v=2`. v3 und v4 sind Vergleichskandidaten.
-Nach dem Gerätevergleich in `src/apple-icon.mjs` den versionierten PNG-Pfad
+übrigen Icon-Verweise tragen `?v=2`.
+Bei einem Wechsel in `src/apple-icon.mjs` den versionierten PNG-Pfad
 des Gewinners als `appleIconUrl` eintragen und `npm run generate:icons` ausführen.
 Der Generator kopiert die Auswahl nach `/apple-touch-icon.png` und markiert
 sie in der Übersicht. Das App-Layout liest dieselbe Auswahl. Browser-Favicons
@@ -41,13 +42,13 @@ die Installationseinträge und die Übereinstimmung des Fallbacks prüfen.
 ## Befund und Ziel des Feinschliffs
 
 Die sechs gelieferten Screenshots vom 8. Dezember 2026 zeigen laut Gerätetest
-das reguläre Produktionssymbol. Farbig hell ist der Ball deutlich erkennbar.
+das damalige Produktionssymbol (v2). Farbig hell ist der Ball deutlich erkennbar.
 Farbig dunkel und eingefärbt dunkel fehlt hingegen Motivkontrast; die
-Glasdarstellungen hängen stark von Lichtkanten ab. Der neue Vergleichsentwurf
+Glasdarstellungen hängen stark von Lichtkanten ab. Die gewählte Variante v3
 verwendet deshalb einen hellen Vordergrund. Die Kontur wird von rund 4,84 auf
 4 Pixel reduziert und die Geometrie symmetrisch aufgebaut. Das soll offenere
-Zwischenräume und eine ruhigere Form ergeben. Ob iOS daraus bessere Varianten
-erzeugt, muss der Gerätevergleich bestätigen.
+Zwischenräume und eine ruhigere Form ergeben. Im Gerätevergleich schnitt
+„Hell deckend“ am besten ab.
 
 ## Installationstest unter iOS 26 und 27
 
@@ -58,7 +59,7 @@ verwenden, nach Deployment die öffentliche Domain.
 
 - v2 deckend (bisheriger Standard): `/icon-tests/opaque/index.html`
 - v2 transparent: `/icon-tests/transparent/index.html`
-- v3 heller Ball auf Dunkelgrün: `/icon-tests/light-on-dark/index.html`
+- v3 heller Ball auf Dunkelgrün (Apple-Standard): `/icon-tests/light-on-dark/index.html`
 - v3 heller Ball ohne Hintergrund: `/icon-tests/light-transparent/index.html`
 - v4 kräftige Kontur: `/icon-tests/bold/index.html`
 - v4 flächiger Ball: `/icon-tests/solid/index.html`
@@ -99,8 +100,7 @@ Nach Abschluss können alle Testverknüpfungen wieder entfernt werden.
 
 ## Grenzen
 
-Der deckende v2-Kandidat bleibt Produktionsstandard, bis der Gerätevergleich eine
-andere Entscheidung begründet. Transparenz ist experimentell. Wir hinterlegen
+Transparenz ist experimentell. Wir hinterlegen
 keine undokumentierten Dark-/Tinted-Attribute und schalten Icons nicht per
 JavaScript um. Die Testseiten sind Installationsproben, keine Offline-Web-Apps.
 Die Vorschau im Browser simuliert keine iOS-Homescreen-Effekte.
