@@ -1,3 +1,4 @@
+import { HelpHint } from '@/components/help-hint'
 import { redirect } from 'next/navigation'
 import { getSession } from '@/lib/auth'
 import { getActiveMatchday } from '@/lib/matchday'
@@ -95,6 +96,11 @@ export default async function TippenPage() {
         }
       />
 
+      <div className="flex flex-wrap gap-x-5">
+        <HelpHint name="abgabefrist" label="Abgabefrist" />
+        <HelpHint name="speichern" label="Speichern" />
+        <HelpHint name="joker" label="Joker" />
+      </div>
       {matchday.matches.length === 0 ? (
         <Alert>
           <AlertTitle>Noch keine Spiele vorhanden</AlertTitle>

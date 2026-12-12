@@ -158,7 +158,7 @@ export function BackupPanel() {
       </div>
 
       <p className="mt-3 text-xs leading-5 text-muted-foreground">
-        Export und Import erfordern dein aktuelles Passwort. Der Export enthält Passwort-Hashes und muss vertraulich aufbewahrt werden. Ein Import ersetzt den gesamten aktuellen Datenbestand.
+        Export und Import erfordern dein aktuelles Passwort. Der Export enthält Rückmeldungen und Passwort-Hashes und muss vertraulich aufbewahrt werden. Ein Import ersetzt den gesamten aktuellen Datenbestand.
       </p>
 
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
@@ -166,7 +166,7 @@ export function BackupPanel() {
           <DialogHeader>
             <DialogTitle>Backup importieren</DialogTitle>
             <DialogDescription>
-              {selectedFileName || 'Die gewählte Datei'} überschreibt alle aktuellen Daten in der App.
+              {selectedFileName || 'Die gewählte Datei'} überschreibt alle aktuellen Daten einschließlich der Rückmeldungen. Bei älteren Sicherungen ohne Posteingang bleibt dieser nach dem Import leer.
             </DialogDescription>
           </DialogHeader>
           <div className="rounded-xl border border-error-300 bg-error-100 p-4 text-sm text-error-900 dark:border-error-700 dark:bg-error-900 dark:text-error-100">

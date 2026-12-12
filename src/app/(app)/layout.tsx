@@ -1,3 +1,4 @@
+import { Intro } from '@/components/intro'
 import { cookies } from 'next/headers'
 import { redirect } from 'next/navigation'
 import { AppHeader } from '@/components/app-header'
@@ -76,6 +77,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       </a>
       <AppSidebar isAdmin={currentUser.role === 'ADMIN'} openTips={openTips} />
       <SidebarInset id="main-content" tabIndex={-1} className="content-shell-surface min-h-dvh overflow-clip min-[760px]:overflow-hidden">
+        {!currentUser.introDone && <Intro automatic />}
         <AppHeader
           isAdmin={currentUser.role === 'ADMIN'}
           matchday={headerMatchday}

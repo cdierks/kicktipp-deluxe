@@ -25,6 +25,7 @@ export type AppHeaderMatchdayContext = {
 
 const routeLabels: Record<string, string> = {
   dashboard: 'Spieltag', tippen: 'Tippen', profil: 'Profil', spieler: 'Spielerprofil',
+  hilfe: 'Hilfe & Spielregeln', spielleiter: 'Hilfe für Spielleiter', feedback: 'Rückmeldungen',
   admin: 'Admin', benutzer: 'Benutzer', spieltage: 'Spieltage', ergebnisse: 'Ergebnisse', farben: 'Farben',
 }
 

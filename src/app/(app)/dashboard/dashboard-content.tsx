@@ -1,5 +1,6 @@
 'use client'
 
+import { HelpHint } from '@/components/help-hint'
 import { useSearchParams } from 'next/navigation'
 import dynamic from 'next/dynamic'
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion'
@@ -104,7 +105,7 @@ export function DashboardContent({
         >
           {activeView === 'spieltag' && <MatchdayPanel model={matchdayPageModel} />}
 
-          {activeView === 'bundesliga' && <div className="space-y-6"><HeroPanel label="Bundesliga-Tabelle" value={matchday.matchdayNumber} aside={<div className="space-y-3"><p className="text-lg font-wide">Spieltag {matchday.matchdayNumber}</p><p className="text-sm text-hero-foreground/75">Plätze, Tore und Punkte im Überblick</p></div>}><p className="mt-3 text-sm text-hero-foreground/75">Stand nach Spieltag</p></HeroPanel><div className="surface-raised overflow-hidden rounded-2xl">{standings}</div></div>}
+          {activeView === 'bundesliga' && <div className="space-y-6"><HeroPanel label="Bundesliga-Tabelle" value={matchday.matchdayNumber} aside={<div className="space-y-3"><p className="text-lg font-wide">Spieltag {matchday.matchdayNumber}</p><p className="text-sm text-hero-foreground/75">Plätze, Tore und Punkte im Überblick</p></div>}><p className="mt-3 text-sm text-hero-foreground/75">Stand nach Spieltag</p></HeroPanel><div className="surface-raised overflow-hidden rounded-2xl">{standings}</div><HelpHint name="bundesliga" label="Abkürzungen und Markierungen" /></div>}
 
           {activeView === 'statistiken' && (
             <StatsTab

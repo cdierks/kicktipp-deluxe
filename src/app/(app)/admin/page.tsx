@@ -126,6 +126,8 @@ export default async function AdminPage() {
         </div>
         <div className="divide-y divide-border">
             {[
+              { href: '/admin/feedback', label: 'Rückmeldungen', detail: 'Nachrichten aus der Tipprunde lesen und bearbeiten' },
+              { href: '/hilfe/spielleiter', label: 'Hilfe für Spielleiter', detail: 'Anleitungen zur Verwaltung der Tipprunde' },
               { href: '/admin/benutzer', label: 'Benutzer', detail: 'Rollen, Profile und Teilnehmer prüfen' },
               { href: '/admin/spieltage', label: 'Spieltage', detail: 'Saisons, Deadlines und Synchronisation steuern' },
               { href: '/admin/ergebnisse', label: 'Ergebnisse', detail: 'Spielstände kontrollieren und korrigieren' },

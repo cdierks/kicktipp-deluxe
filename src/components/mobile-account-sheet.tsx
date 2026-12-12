@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
+import { CircleHelp } from 'lucide-react'
 import { usePathname } from 'next/navigation'
 import { signOut, useSession } from 'next-auth/react'
 import { useTheme } from 'next-themes'
@@ -47,6 +48,7 @@ export function MobileAccountSheet({ isAdmin }: { isAdmin: boolean }) {
     : 'system'
   const inAccountContext = pathname === '/profil'
     || pathname.startsWith('/profil/')
+    || pathname.startsWith('/hilfe')
     || pathname === '/admin'
     || pathname.startsWith('/admin/')
     || pathname.startsWith('/spieler/')
@@ -132,6 +134,12 @@ export function MobileAccountSheet({ isAdmin }: { isAdmin: boolean }) {
                 </Link>
               </Button>
             )}
+            <Button asChild variant="ghost" className="h-12 w-full justify-start px-3 text-foreground">
+              <Link href="/hilfe" onClick={() => setOpen(false)}>
+                <CircleHelp className="size-5" strokeWidth={1.6} />
+                Hilfe & Spielregeln
+              </Link>
+            </Button>
           </nav>
 
           {isAdmin && (

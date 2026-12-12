@@ -27,6 +27,6 @@ export async function getVerifiedUser() {
 
   return prisma.user.findUnique({
     where: { id: session.user.id },
-    select: { id: true, role: true },
+    select: { id: true, role: true, introDone: true },
   })
 }

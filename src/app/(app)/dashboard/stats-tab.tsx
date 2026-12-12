@@ -1,5 +1,6 @@
 'use client'
 
+import { HelpHint } from '@/components/help-hint'
 import { useMemo, useState, useEffect, useRef } from 'react'
 import { motion, useReducedMotion } from 'framer-motion'
 import { listStagger, panelEnter } from '@/lib/motion'
@@ -579,7 +580,11 @@ export function StatsTab({
   return (
     <div className="min-w-0 space-y-6 2xl:space-y-8">
 
-      {/* ── Toggle ── */}
+      <div className="flex flex-wrap gap-x-5">
+        <HelpHint name="statistiken" label="Durchschnitt und Rekord" />
+        <HelpHint name="risiko" label="Risikofaktor" />
+        <HelpHint name="bonus" label="Joker-Bonus" />
+      </div>
       <div
         className="flex min-h-11 w-fit items-center gap-1 rounded-lg border border-border bg-muted p-0.5"
         role="group"

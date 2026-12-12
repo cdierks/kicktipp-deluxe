@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
+import { CircleHelp } from 'lucide-react'
 import { usePathname, useSearchParams } from 'next/navigation'
 import { signOut, useSession } from 'next-auth/react'
 import { useTheme } from 'next-themes'
@@ -145,6 +146,14 @@ export function AppSidebar({ isAdmin, openTips }: { isAdmin: boolean; openTips: 
 
       <SidebarFooter className="gap-0 px-2 pb-2 pt-0 group-data-[collapsible=icon]:px-1">
         <SidebarSeparator className="mx-1 mb-3 group-data-[collapsible=icon]:mx-2" />
+        <SidebarMenu className="mb-2">
+          <SidebarMenuItem>
+            <SidebarMenuButton asChild tooltip="Hilfe & Spielregeln" isActive={pathname.startsWith('/hilfe')}
+              className="sidebar-nav-item h-10 gap-3 rounded-lg px-3 text-sm group-data-[collapsible=icon]:size-10! group-data-[collapsible=icon]:p-2.5!">
+              <Link href="/hilfe" aria-label="Hilfe & Spielregeln"><CircleHelp strokeWidth={1.6} /><span>Hilfe & Spielregeln</span></Link>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+        </SidebarMenu>
         <div className="sidebar-footer-well space-y-2 rounded-xl bg-sidebar-accent p-2 group-data-[collapsible=icon]:space-y-1.5 group-data-[collapsible=icon]:p-1.5">
           <div
             role="group"
