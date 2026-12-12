@@ -1,0 +1,19 @@
+{
+  "id": "/icon-tests/bold/",
+  "name": "Kicktipp Icon · Kräftig",
+  "short_name": "KTD Kräftig",
+  "lang": "de",
+  "start_url": "/icon-tests/bold/index.html",
+  "scope": "/icon-tests/bold/",
+  "display": "standalone",
+  "background_color": "#DEE5E6",
+  "theme_color": "#183132",
+  "icons": [
+    {
+      "src": "/icon-bold-1024-v4.png",
+      "sizes": "1024x1024",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

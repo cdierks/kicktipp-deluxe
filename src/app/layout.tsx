@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from 'next'
+import { appleIconUrl } from '@/apple-icon.mjs'
 import '@fontsource-variable/mona-sans/wdth.css'
 import './globals.css'
 import { Providers } from '@/components/providers'
@@ -16,7 +17,7 @@ export const metadata: Metadata = {
       { url: '/icon.svg?v=2', sizes: 'any', type: 'image/svg+xml' },
     ],
     shortcut: '/favicon.ico?v=2',
-    apple: { url: '/apple-touch-icon-v2.png', sizes: '180x180', type: 'image/png' },
+    apple: { url: appleIconUrl, sizes: '180x180', type: 'image/png' },
   },
   appleWebApp: {
     capable: true,

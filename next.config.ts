@@ -6,6 +6,9 @@ const nextConfig: NextConfig = {
     : [],
   output: 'standalone',
   poweredByHeader: false,
+  async redirects() {
+    return [{ source: '/icon-tests', destination: '/icon-tests/index.html', permanent: false }]
+  },
   experimental: {
     serverActions: {
       // Flight encoding adds transport overhead to the 10 MB raw backup cap.

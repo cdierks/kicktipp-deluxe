@@ -1,0 +1,19 @@
+{
+  "id": "/icon-tests/solid/",
+  "name": "Kicktipp Icon · Fläche",
+  "short_name": "KTD Fläche",
+  "lang": "de",
+  "start_url": "/icon-tests/solid/index.html",
+  "scope": "/icon-tests/solid/",
+  "display": "standalone",
+  "background_color": "#DEE5E6",
+  "theme_color": "#183132",
+  "icons": [
+    {
+      "src": "/icon-solid-1024-v4.png",
+      "sizes": "1024x1024",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

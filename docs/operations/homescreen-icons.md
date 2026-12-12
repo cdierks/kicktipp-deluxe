@@ -22,15 +22,21 @@ einchecken. Sharp ist eine explizite Entwicklungsabhängigkeit. Der Export erzeu
   Kreisradius 20, Strichstärke 4, regelmäßiges Fünfeck und radiale Verbindungen.
   Deckende Exporte in 180, 192, 512 und 1024 Pixeln; transparente in 180 und 1024
   Pixeln. Alle v3-Dateinamen tragen eine eigene Versionskennung.
-- Vier eigenständige Installations-Testseiten mit separaten Manifest-IDs,
+- v4 mit kräftiger Kontur (5,5 Einheiten) bzw. flächigem Ball mit dunklen Feldern.
+  Die Quellen `public/icon-bold-v4.svg` und `public/icon-solid-v4.svg` verwenden
+  dieselben Farben wie v3. Beide liefern deckende PNGs in 180 und 1024 Pixeln.
+- Eine Übersicht und sechs eigenständige Installations-Testseiten mit separaten Manifest-IDs,
   Startadressen und jeweils genau einem Apple-Touch-Icon-Link.
 
 Die Produktionsmetadaten verwenden den versionierten Apple-Dateinamen; die
-übrigen Icon-Verweise tragen `?v=2`. Bei späteren Änderungen Version in
-Metadaten, Manifest, Generator und dieser Anleitung gemeinsam erhöhen.
-Die v3-Exporte sind zunächst ausschließlich Vergleichskandidaten: Der Generator
-erhält die bisherigen v2-Bilddateien unverändert und die App verweist weiterhin
-auf v2. Eine Produktionsumstellung erfolgt erst nach dem Gerätevergleich.
+übrigen Icon-Verweise tragen `?v=2`. v3 und v4 sind Vergleichskandidaten.
+Nach dem Gerätevergleich in `src/apple-icon.mjs` den versionierten PNG-Pfad
+des Gewinners als `appleIconUrl` eintragen und `npm run generate:icons` ausführen.
+Der Generator kopiert die Auswahl nach `/apple-touch-icon.png` und markiert
+sie in der Übersicht. Das App-Layout liest dieselbe Auswahl. Browser-Favicons
+und Android-Manifest bleiben auf v2. Bei späteren Grafikänderungen neue
+Dateinamen verwenden. Mit `node --import tsx --test tests/apple-icons.test.ts`
+die Installationseinträge und die Übereinstimmung des Fallbacks prüfen.
 
 ## Befund und Ziel des Feinschliffs
 
@@ -45,17 +51,21 @@ erzeugt, muss der Gerätevergleich bestätigen.
 
 ## Installationstest unter iOS 26 und 27
 
-Diese Adressen auf derselben Instanz in Safari öffnen (lokal die LAN-Adresse
-des Entwicklungsrechners verwenden, nach Deployment die öffentliche Domain):
+In Safari `/icon-tests/` öffnen. Next.js leitet vor der Anmeldung auf die
+statische Übersicht `/icon-tests/index.html` weiter. Erst die jeweilige
+Detailseite installieren. Lokal die LAN-Adresse des Entwicklungsrechners
+verwenden, nach Deployment die öffentliche Domain.
 
 - v2 deckend (bisheriger Standard): `/icon-tests/opaque/index.html`
 - v2 transparent: `/icon-tests/transparent/index.html`
 - v3 heller Ball auf Dunkelgrün: `/icon-tests/light-on-dark/index.html`
 - v3 heller Ball ohne Hintergrund: `/icon-tests/light-transparent/index.html`
+- v4 kräftige Kontur: `/icon-tests/bold/index.html`
+- v4 flächiger Ball: `/icon-tests/solid/index.html`
 
 Die Seiten über Teilen → Zum Home-Bildschirm hinzufügen, mit aktivierter
 Option „Als Web-App öffnen“. Namen `KTD Deckend`, `KTD Transparent`,
-`KTD Hell deckend` und `KTD Hell frei` zur Unterscheidung beibehalten.
+`KTD Hell deckend`, `KTD Hell frei`, `KTD Kräftig` und `KTD Fläche` beibehalten.
 Alle müssen nebeneinander installierbar sein und beim Start wieder ihre eigene
 Testseite öffnen. Sie benötigen keine Anmeldung. Ihre HTML-Dateien sind durch
 `noindex, nofollow` von der Indexierung ausgeschlossen.
@@ -94,3 +104,9 @@ andere Entscheidung begründet. Transparenz ist experimentell. Wir hinterlegen
 keine undokumentierten Dark-/Tinted-Attribute und schalten Icons nicht per
 JavaScript um. Die Testseiten sind Installationsproben, keine Offline-Web-Apps.
 Die Vorschau im Browser simuliert keine iOS-Homescreen-Effekte.
+
+[WebKit](https://webkit.org/blog/13878/web-push-for-web-apps-on-ios-and-ipados/)
+beschreibt den Vorrang des Apple-Touch-Icons vor Manifest-Icons.
+[Apples Gestaltungsrichtlinien](https://developer.apple.com/design/human-interface-guidelines/app-icons/)
+beschreiben die automatische Trennung von Motiv und Hintergrund bei Bitmap-Icons
+nativer Apps. Für Web-Apps ist die gleiche Verarbeitung nicht garantiert.
