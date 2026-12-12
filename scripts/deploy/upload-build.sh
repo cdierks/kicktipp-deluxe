@@ -71,8 +71,9 @@ trap cleanup_build EXIT
 
 mkdir "${build_source}"
 git -C "${repo_dir}" archive --format=tar "${release_commit}" | tar -xf - -C "${build_source}"
-test -f "${repo_dir}/.env" || fail "Local .env is required for the production build"
-cp "${repo_dir}/.env" "${build_source}/.env"
+# The server supplies its own .env at runtime. Keep workstation secrets out of
+# the bind mount and satisfy server-only validation with disposable build values.
+test ! -e "${build_source}/.env" || fail "Release archive must not contain .env"
 
 info "Building ${release_commit} for ${BUILD_PLATFORM} with ${BUILD_NODE_IMAGE}"
 docker run --rm \
@@ -80,12 +81,16 @@ docker run --rm \
   --user "$(id -u):$(id -g)" \
   -e HOME=/tmp/npm-home \
   -e npm_config_cache=/tmp/npm-cache \
+  -e NEXTAUTH_URL="${DOMAIN}" \
+  -e DATABASE_URL=mysql://build@localhost:3306/build \
   -v "${build_source}:/workspace" \
   -w /workspace \
   "${BUILD_NODE_IMAGE}" \
   sh -eu -c '
     npm ci
-    npm run build
+    NEXTAUTH_SECRET="$(node -p "crypto.randomUUID()")" \
+    CRON_SECRET="$(node -p "crypto.randomUUID()")" \
+      npm run build
     npm ci --prefix scripts/deploy/migration-runtime
   '
 
