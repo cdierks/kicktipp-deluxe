@@ -1,8 +1,9 @@
 import { getVerifiedUser } from '@/lib/auth-guards'
-import { topics } from '@/lib/help'
+import { articles } from '@/lib/help'
+import { guide } from './guide'
 import { Help } from './help'
-
+export const metadata = { title: 'Hilfe & Spielregeln' }
 export default async function HelpPage() {
   const user = await getVerifiedUser()
-  return <Help title="Hilfe & Spielregeln" sections={topics} admin={user?.role === 'ADMIN'} />
+  return <Help articles={user?.role === 'ADMIN' ? [...articles, guide] : articles} />
 }

@@ -65,6 +65,7 @@ export async function fetchMatchday(
   year: string,
   matchdayNumber: number,
 ): Promise<OpenligaMatch[]> {
+  if (process.env.DATABASE_URL && new URL(process.env.DATABASE_URL).pathname === '/kicktipp_hilfe') throw new Error('Synchronisierung in der Beispielrunde deaktiviert')
   const parsedYear = seasonYearSchema.parse(year)
   const parsedMatchday = z.number().int().min(1).max(34).parse(matchdayNumber)
   const res = await fetch(
@@ -84,6 +85,7 @@ export async function fetchTable(
   year: string,
   options?: RequestInit,
 ): Promise<OpenligaTable[]> {
+  if (process.env.DATABASE_URL && new URL(process.env.DATABASE_URL).pathname === '/kicktipp_hilfe') return (await import('./help-season')).exampleLeague()
   const parsedYear = seasonYearSchema.parse(year)
   const res = await fetch(`${BASE_URL}/getbltable/bl1/${parsedYear}`, {
     ...options,

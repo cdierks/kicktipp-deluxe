@@ -74,7 +74,7 @@ export default async function TippenPage() {
             }
           >
             <p className="text-xs font-medium text-muted-foreground">
-              {deadlinePassed && lateTipEditingEnabled ? 'Nachträglich geöffnet' : deadlinePassed ? 'Deadline abgelaufen' : 'Tipp-Deadline'}
+              {deadlinePassed && lateTipEditingEnabled ? 'Nachträglich geöffnet' : deadlinePassed ? 'Deadline abgelaufen' : 'Tipp-Deadline'}<HelpHint name="abgabefrist" label="Abgabefrist" />
             </p>
             <p className={deadlinePassed && !lateTipEditingEnabled ? 'mt-2 text-lg font-bold' : 'mt-2 text-lg font-bold text-foreground'} suppressHydrationWarning>
               {formatAppDate(effectiveDeadline, {
@@ -96,11 +96,7 @@ export default async function TippenPage() {
         }
       />
 
-      <div className="flex flex-wrap gap-x-5">
-        <HelpHint name="abgabefrist" label="Abgabefrist" />
-        <HelpHint name="speichern" label="Speichern" />
-        <HelpHint name="joker" label="Joker" />
-      </div>
+
       {matchday.matches.length === 0 ? (
         <Alert>
           <AlertTitle>Noch keine Spiele vorhanden</AlertTitle>

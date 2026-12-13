@@ -184,7 +184,7 @@ export function MatchdaySummary({ model }: { model: MatchdayPageViewModel }) {
     </div>
     {joker && !beforeDeadline && <div className="matchday-summary-joker-mobile"><JokerMark compact /><span>{getClubByName(joker.teams.home)?.shortName ?? joker.teams.home} – {getClubByName(joker.teams.away)?.shortName ?? joker.teams.away}</span><strong>{jokerBasePoints === null ? '–' : `${jokerBasePoints} × 2 = ${joker.myPoints} Punkte`}</strong></div>}
     <div className="matchday-summary-balance">
-      <p className="matchday-summary-balance-title">{isLive ? 'Tipp-Bilanz, Zwischenstand' : beforeDeadline ? 'Deine Tipps am Spieltag' : 'Tipp-Bilanz'}</p>
+      <p className="matchday-summary-balance-title">{isLive ? 'Tipp-Bilanz, Zwischenstand' : beforeDeadline ? 'Deine Tipps am Spieltag' : 'Tipp-Bilanz'}<HelpHint name="bilanz" label="Tipp-Bilanz" /></p>
       <div className="matchday-summary-segments" role="img" aria-label={segments.map(segment => `${segment.label}: ${segment.count}`).join(', ')}>
         {model.matches.map(match => {
           const basePoints = match.myPoints === null ? null : match.usedJoker && match.myPoints > 0 ? match.myPoints / 2 : match.myPoints
@@ -200,8 +200,7 @@ export function MatchdaySummary({ model }: { model: MatchdayPageViewModel }) {
 export function MatchdayRanking({ ranking, beforeDeadline }: { ranking: MatchdayRankingEntry[]; beforeDeadline: boolean }) {
   const [mode, setMode] = useState<'matchday' | 'season'>(beforeDeadline ? 'season' : 'matchday')
   return <div className="min-w-0">
-    <RankingList players={ranking} mode={mode} onModeChange={setMode} />
-    <HelpHint name="rangliste" label="Was passiert bei Punktgleichheit?" />
+    <RankingList players={ranking} mode={mode} onModeChange={setMode} help={<HelpHint name="rangliste" label="Punktgleichheit" />} />
   </div>
 }
 
@@ -511,5 +510,5 @@ export function MatchdayPanel({ model }: { model: MatchdayPageViewModel }) {
           <li><PointsToken points={3} small /><span>Tordifferenz</span></li>
           <li><PointsToken points={2} small /><span>Tendenz</span></li>
           <li><PointsToken points={0} small /><span>Daneben</span></li>
-        </ul><Link href="/hilfe#punkte" className="block text-center text-sm underline underline-offset-4">Wie werden Punkte berechnet?</Link></> : <p className="surface-raised rounded-2xl p-6">Für diesen Spieltag sind noch keine Spiele verfügbar</p>}</div>
+        </ul><Link href={`/hilfe/punkte?von=${encodeURIComponent("/dashboard/"+model.header.matchdayNumber)}`} className="block text-center text-sm underline underline-offset-4">Wie werden Punkte berechnet?</Link></> : <p className="surface-raised rounded-2xl p-6">Für diesen Spieltag sind noch keine Spiele verfügbar</p>}</div>
 }

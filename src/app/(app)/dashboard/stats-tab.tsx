@@ -253,7 +253,7 @@ function KpiCard({
         <span className="flex size-5 shrink-0 items-center justify-center">
           {icon}
         </span>
-        <p className="text-xs font-medium">{label}</p>
+        <p className="text-xs font-medium">{label}{label === "Ø Punkte" && <HelpHint name="statistiken" label="Durchschnitt und Rekord" />}</p>
       </div>
       <div className="flex flex-1 flex-col">
         <p className="text-2xl font-bold leading-none text-foreground">
@@ -580,11 +580,7 @@ export function StatsTab({
   return (
     <div className="min-w-0 space-y-6 2xl:space-y-8">
 
-      <div className="flex flex-wrap gap-x-5">
-        <HelpHint name="statistiken" label="Durchschnitt und Rekord" />
-        <HelpHint name="risiko" label="Risikofaktor" />
-        <HelpHint name="bonus" label="Joker-Bonus" />
-      </div>
+
       <div
         className="flex min-h-11 w-fit items-center gap-1 rounded-lg border border-border bg-muted p-0.5"
         role="group"
@@ -670,7 +666,7 @@ export function StatsTab({
                   <IconScale className="h-3.5 w-3.5" strokeWidth={1} />
                 </span>
                 <p className="text-xs font-medium">
-                  Risikofaktor
+                  Risikofaktor<HelpHint name="risiko" label="Risikofaktor" />
                 </p>
               </div>
               <div className="mt-auto grid gap-2">
@@ -721,7 +717,7 @@ export function StatsTab({
 
       {view === 'saison' && seasonStats.length > 0 && (
         <section className="surface-raised min-w-0 rounded-xl p-4">
-          <h2 className="text-base font-semibold">Saisonverlauf</h2>
+          <h2 className="text-base font-semibold">Saisonverlauf<HelpHint name="verlauf" label="Saisonverlauf" /></h2>
           <p className="mb-4 mt-1 text-sm text-muted-foreground">Punkte insgesamt · Spieler antippen, um ihren Verlauf hervorzuheben</p>
           <div ref={chartRef} className="stats-season-chart on-well min-w-0 rounded-xl bg-well-surface p-3 text-neutral-100 sm:p-4">
             <div className="mb-4 grid grid-cols-1 gap-2 min-[400px]:grid-cols-2 lg:grid-cols-3" role="group" aria-label="Spieler im Saisonverlauf">
@@ -763,7 +759,7 @@ export function StatsTab({
           {pieData.length > 0 && (
             <div className="surface-raised min-w-0 rounded-xl p-4">
               <h2 className="mb-3 text-base font-semibold text-foreground">
-                Treffer-Verteilung
+                Treffer-Verteilung<HelpHint name="treffer" label="Treffer-Verteilung" />
               </h2>
               <p className="mb-4 text-sm text-muted-foreground">Alle gewerteten Tipps · Punkte ohne Joker-Bonus</p>
               <DistributionChart data={pieData} caption="Treffer-Verteilung aller gewerteten Tipps" />
@@ -775,7 +771,7 @@ export function StatsTab({
               <div className="mb-3 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <div>
                   <h2 className="text-base font-semibold text-foreground">
-                    Joker-Verteilung
+                    Joker-Verteilung<HelpHint name="bonus" label="Joker-Verteilung" />
                   </h2>
                   <p className="mt-1 text-xs text-muted-foreground font-sans">
                     Auswertung für {selectedJokerUser.nickname} in der aktuellen Ansicht

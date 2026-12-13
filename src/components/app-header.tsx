@@ -1,9 +1,10 @@
 'use client'
+import {titles,type Slug} from '@/lib/help-links'
 
 import { useEffect, useRef, useState, useTransition } from 'react'
 import Link from 'next/link'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
-import { useTheme } from 'next-themes'
+import { useTheme } from '@/components/theme-provider'
 import { ChevronLeft, ChevronRight, Monitor, Moon, Sun } from 'lucide-react'
 import { MobileAccountSheet } from '@/components/mobile-account-sheet'
 import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from '@/components/ui/breadcrumb'
@@ -24,7 +25,7 @@ export type AppHeaderMatchdayContext = {
 }
 
 const routeLabels: Record<string, string> = {
-  dashboard: 'Spieltag', tippen: 'Tippen', profil: 'Profil', spieler: 'Spielerprofil',
+  dashboard: 'Spieltag', tippen: 'Tippen', profil: 'Konto verwalten', spieler: 'Spielerprofil',
   hilfe: 'Hilfe & Spielregeln', spielleiter: 'Hilfe für Spielleiter', feedback: 'Rückmeldungen',
   admin: 'Admin', benutzer: 'Benutzer', spieltage: 'Spieltage', ergebnisse: 'Ergebnisse', farben: 'Farben',
 }
@@ -69,7 +70,7 @@ export function AppHeader({ isAdmin, matchday, syncMatchdays = [] }: {
   }
   const rootLabel = root === 'dashboard' ? dashboardViewLabels[view] : routeLabels[root] ?? 'Kicktipp Deluxe'
   const current = segments.at(-1) ?? root
-  const currentLabel = routeLabels[current] ?? (root === 'dashboard' ? `Spieltag ${current}` : rootLabel)
+  const currentLabel = (root === "hilfe" && Object.hasOwn(titles,current) ? titles[current as Slug] : undefined) ?? routeLabels[current] ?? (root === 'dashboard' ? `Spieltag ${current}` : rootLabel)
   const hasParent = segments.length > 1 && currentLabel !== rootLabel
   const matchdayNumber = root === 'dashboard' && /^\d+$/.test(segments[1] ?? '') ? Number(segments[1]) : matchday?.matchdayNumber
   const mobileTitle = view === 'spieltag' && root === 'dashboard' && matchdayNumber ? `Spieltag ${matchdayNumber}` : currentLabel

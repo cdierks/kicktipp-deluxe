@@ -13,6 +13,7 @@ const adapter = new PrismaMariaDb({
   port:     url.port ? parseInt(url.port) : 3306,
   user:     decodeURIComponent(url.username),
   password: decodeURIComponent(url.password),
+  cachingRsaPublicKey: process.env.MYSQL_PUBLIC_KEY_PATH || undefined,
   database: url.pathname.slice(1),
 })
 const prisma = new PrismaClient({ adapter })

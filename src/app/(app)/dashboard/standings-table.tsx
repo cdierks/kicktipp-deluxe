@@ -43,6 +43,10 @@ export async function StandingsTable({ year }: { year: string }) {
     return <p className="px-4 py-6 text-sm text-muted-foreground">Noch keine Tabellendaten verfügbar.</p>
   }
 
+  return <LeagueTable table={table} />
+}
+
+export function LeagueTable({ table }: { table: OpenligaTable[] }) {
   return (
     <div>
       <Table containerClassName="rounded-none">

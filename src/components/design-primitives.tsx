@@ -46,12 +46,12 @@ export function PlayerAvatar({ nickname, favoriteTeam, color, small = false, inh
 }
 
 export interface RankingPlayer { userId: string; nickname: string; favoriteTeam: string | null; color: string | null; isCurrentUser: boolean; matchdayPoints: number; seasonPoints: number }
-export function RankingList({ players, mode, onModeChange }: { players: RankingPlayer[]; mode: 'matchday' | 'season'; onModeChange: (mode: 'matchday' | 'season') => void }) {
+export function RankingList({ players, mode, onModeChange, help }: { help?: ReactNode; players: RankingPlayer[]; mode: 'matchday' | 'season'; onModeChange: (mode: 'matchday' | 'season') => void }) {
   const sorted = [...players].sort((a, b) => (mode === 'season' ? b.seasonPoints - a.seasonPoints : b.matchdayPoints - a.matchdayPoints) || a.nickname.localeCompare(b.nickname, 'de'))
   const value = (p: RankingPlayer) => mode === 'season' ? p.seasonPoints : p.matchdayPoints
   const first = Math.max(1, ...sorted.map(value))
   return <section className="surface-raised rounded-2xl overflow-hidden" aria-label="Rangliste">
-    <div className="flex items-center justify-between gap-3 p-4 border-b border-border"><h2 className="text-xl">Rangliste</h2><div className="segment-track" role="group" aria-label="Ranglisten-Zeitraum"><button className={cn('segment', mode === 'matchday' && 'segment-active')} onClick={() => onModeChange('matchday')} aria-pressed={mode === 'matchday'}>Spieltag</button><button className={cn('segment', mode === 'season' && 'segment-active')} onClick={() => onModeChange('season')} aria-pressed={mode === 'season'}>Saison</button></div></div>
+    <div className="flex flex-wrap items-center justify-between gap-2 p-4 border-b border-border"><h2 className="text-xl">Rangliste{help}</h2><div className="segment-track" role="group" aria-label="Ranglisten-Zeitraum"><button className={cn('segment', mode === 'matchday' && 'segment-active')} onClick={() => onModeChange('matchday')} aria-pressed={mode === 'matchday'}>Spieltag</button><button className={cn('segment', mode === 'season' && 'segment-active')} onClick={() => onModeChange('season')} aria-pressed={mode === 'season'}>Saison</button></div></div>
     <ol className="divide-y divide-border">{sorted.map(player => <RankingRow
       key={player.userId}
       player={player}
@@ -62,7 +62,8 @@ export function RankingList({ players, mode, onModeChange }: { players: RankingP
   </section>
 }
 
-export function RankingRow({ player, rank, mode, leadingPoints }: {
+export function RankingRow({ player, rank, mode, leadingPoints, preview }: {
+  preview?: boolean
   player: RankingPlayer
   rank: number
   mode: 'matchday' | 'season'
@@ -73,9 +74,9 @@ export function RankingRow({ player, rank, mode, leadingPoints }: {
     <span className="font-wide text-xl text-secondary-text">{rank}.</span>
     <PlayerAvatar nickname={player.nickname} favoriteTeam={player.favoriteTeam} color={player.color} small inheritTone />
     <div className="min-w-0">
-      <Link href={`/spieler/${encodeURIComponent(player.nickname)}`} className="block truncate text-sm font-medium hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
+      {preview ? <span className="block truncate text-sm font-medium">{player.nickname}{player.isCurrentUser && ' (du)'}</span> : <Link href={`/spieler/${encodeURIComponent(player.nickname)}`} className="block truncate text-sm font-medium hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
         {player.nickname}{player.isCurrentUser && <span className="ml-1 text-muted-foreground">(du)</span>}
-      </Link>
+      </Link>}
       <span className="mt-1 block h-1 rounded-full user-bar" style={{ width: `${Math.max(2, points / Math.max(1, leadingPoints) * 100)}%` }} />
       <span className="mt-1 block text-xs text-muted-foreground">{mode === 'season' ? `${player.matchdayPoints} am Spieltag` : `${player.seasonPoints} Saison`}</span>
     </div>

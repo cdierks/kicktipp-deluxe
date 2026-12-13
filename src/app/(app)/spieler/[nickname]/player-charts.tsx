@@ -1,5 +1,6 @@
 'use client'
 
+import {HelpHint} from '@/components/help-hint'
 import { LineChart, Line, XAxis, YAxis, CartesianGrid } from 'recharts'
 import { ChartContainer, ChartTooltip } from '@/components/ui/chart'
 import { DistributionChart } from '@/components/distribution-chart'
@@ -67,7 +68,7 @@ export function PlayerCharts({ lineData, qualityData, lineColor }: {
         </> : <p className="rounded-lg bg-muted px-4 py-6 text-sm text-muted-foreground">Sobald ein Spieltag gewertet ist, erscheint hier der Punkteverlauf.</p>}
       </section>
       <section className="surface-raised min-w-0 rounded-xl p-4">
-        <h2 className="text-base font-semibold">Tippqualität</h2>
+        <h2 className="text-base font-semibold">Tippqualität<HelpHint name="quote" label="Tippqualität" /></h2>
         <p className="mb-4 mt-1 text-sm text-muted-foreground">Gewertete Tipps nach Trefferart · Punkte ohne Joker-Bonus</p>
         {qualityData.length > 0 ? <DistributionChart data={qualityData} caption="Trefferarten der gewerteten Tipps" /> : <p className="rounded-lg bg-muted px-4 py-6 text-sm text-muted-foreground">Noch keine gewerteten Tipps in dieser Saison.</p>}
       </section>

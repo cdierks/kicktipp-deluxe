@@ -4,7 +4,7 @@ import { useState, useTransition } from 'react'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog'
 import { Button } from '@/components/ui/button'
 import { finishIntro } from '@/actions/help.actions'
-import { tour } from '@/lib/help'
+import { tour } from '@/lib/help-links'
 
 export function Intro({ automatic = false }: { automatic?: boolean }) {
   const [open, setOpen] = useState(automatic)

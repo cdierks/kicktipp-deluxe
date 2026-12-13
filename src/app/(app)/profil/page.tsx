@@ -1,3 +1,4 @@
+import {HelpHint} from '@/components/help-hint'
 import Link from 'next/link'
 import type { CSSProperties } from 'react'
 import { PlayerAvatar, RankingRow } from '@/components/design-primitives'
@@ -45,8 +46,8 @@ export default async function ProfilPage() {
     <PageFrame>
       <PageHeader
         eyebrow="Dein Bereich"
-        title="Profil"
-        description="Verwalte deine Angaben, deine Farbe und die öffentliche Ansicht in einer klaren Oberfläche."
+        title="Konto verwalten"
+        description="Ändere deine Angaben und sieh nach, wie dein Profil in der Runde erscheint."
       />
       <section className="flex flex-wrap items-center gap-5 rounded-2xl bg-hero p-6 text-hero-foreground" aria-label="Dein Profil">
         <PlayerAvatar nickname={user.nickname} favoriteTeam={user.favoriteTeam} color={user.color} />
@@ -59,7 +60,7 @@ export default async function ProfilPage() {
             <div className="flex items-center gap-2 mb-4">
               <IconPalette className="h-4 w-4 text-primary-readable" strokeWidth={1.5} />
               <h2 className="text-sm font-bold text-foreground">
-                Meine Farbe
+                Meine Farbe<HelpHint name="farbe" label="Meine Farbe" />
               </h2>
             </div>
             <ColorPicker

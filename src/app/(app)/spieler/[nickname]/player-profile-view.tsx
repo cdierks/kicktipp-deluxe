@@ -1,3 +1,4 @@
+import {HelpHint} from '@/components/help-hint'
 import Link from 'next/link'
 import { ClubIcon } from '@/components/club-icon'
 import { getClubByName } from '@/lib/clubs'
@@ -115,7 +116,7 @@ export function PlayerProfileView({ user, isMe, seasonYear, seasonTotal, rank, l
                     <IconPokerChip className="h-3.5 w-3.5" />
                   </span>
                   <h2 className="text-base font-semibold text-foreground">
-                    Joker-Fokus
+                    Joker-Fokus<HelpHint name="erfolg" label="Joker-Fokus" />
                   </h2>
                 </div>
 
