@@ -116,6 +116,17 @@
   .matchday-mobile-game-foot > svg { color: var(--secondary-text); }
 }
 
+/* Let GlassSheet's body overflow lock propagate to the viewport. Otherwise
+   body becomes the sticky app header's scroll container while html still scrolls. */
+html:has(body > .lg-sheet-layer .matchday-sheet) {
+  overflow: visible;
+  overscroll-behavior: none;
+}
+
+.lg-sheet-layer:has(.matchday-sheet) > .lg-sheet__scrim {
+  touch-action: pinch-zoom;
+}
+
 /* GlassSheet portals to body. Scope library overrides to the match details only. */
 .lg-sheet.lg-glass:has(.matchday-sheet) {
   --lg-fg: var(--foreground);
@@ -125,7 +136,12 @@
   display: grid;
   grid-template-rows: var(--grabber-height) auto;
   grid-template-columns: minmax(0, 1fr);
-  max-height: min(88dvh, calc(100dvh - 64px));
+  /* Include the header border and leave a gap above the floating sheet. */
+  --sheet-top: calc(env(safe-area-inset-top, 0px) + var(--mobile-app-header-height) + 1px + 8px);
+  --sheet-bottom: max(8px, env(safe-area-inset-bottom, 0px));
+  margin-bottom: var(--sheet-bottom);
+  max-height: min(88dvh, calc(100dvh - var(--sheet-top) - var(--sheet-bottom)));
+  overscroll-behavior-y: none;
   scroll-padding-top: calc(var(--grabber-height) + 52px);
 }
 

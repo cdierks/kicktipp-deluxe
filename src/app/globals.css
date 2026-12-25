@@ -294,6 +294,7 @@
   --sidebar-ring: var(--color-lime-300);
 
   /* Mobile Navigation: transparentes Material, deckende Auswahl. */
+  --mobile-app-header-height: 68px;
   --mobile-glass-solid: var(--color-neutral-50);
   --mobile-glass-background: color-mix(in oklch, var(--color-neutral-50) 48%, transparent);
   --mobile-glass-background-reduced: var(--color-neutral-50);

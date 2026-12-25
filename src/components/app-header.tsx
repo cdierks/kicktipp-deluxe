@@ -85,7 +85,7 @@ export function AppHeader({ isAdmin, matchday, syncMatchdays = [] }: {
   const cycleTheme = () => setTheme(theme === 'light' ? 'dark' : theme === 'dark' ? 'system' : 'light')
   useEffect(() => setThemeMounted(true), [])
   return <header className="app-content-header sticky top-0 z-30 border-b">
-    <div className="flex h-[68px] items-center gap-1 px-3 min-[400px]:gap-3 min-[400px]:px-4 min-[760px]:hidden">
+    <div className="flex h-(--mobile-app-header-height) items-center gap-1 px-3 min-[400px]:gap-3 min-[400px]:px-4 min-[760px]:hidden">
       <MobileAccountSheet isAdmin={isAdmin} />
       {root === 'dashboard' && matchdayNumber ? <div className="flex min-w-0 flex-1 items-center gap-0.5">{previous ? <Link href={matchdayHref(previous)} className="mobile-matchday-arrow" aria-label={`Spieltag ${previous} anzeigen`}><ChevronLeft className="size-5" /></Link> : <button type="button" className="mobile-matchday-arrow" aria-label="Kein vorheriger Spieltag verfügbar" disabled><ChevronLeft className="size-5" /></button>}<span className="min-w-0 flex-1 truncate text-center text-base font-wide">{mobileTitle}</span>{next ? <Link href={matchdayHref(next)} className="mobile-matchday-arrow" aria-label={`Spieltag ${next} anzeigen`}><ChevronRight className="size-5" /></Link> : <button type="button" className="mobile-matchday-arrow" aria-label="Kein weiterer Spieltag verfügbar" disabled><ChevronRight className="size-5" /></button>}</div> : <div className="min-w-0 flex-1"><p className="truncate text-lg font-wide">{mobileTitle}</p><p className="truncate text-xs text-secondary-text">{matchday?.seasonLabel ?? 'Kicktipp Deluxe'}</p></div>}
       {syncTarget && <MatchdaySyncButton matchday={syncTarget} pending={syncPending} onSync={handleSync} compact />}
