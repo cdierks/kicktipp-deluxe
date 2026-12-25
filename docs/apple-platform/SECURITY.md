@@ -1,0 +1,31 @@
+[Übersicht](README.md) · [Quellen](SOURCES.md)
+
+# Schutzbedarf und Freigabegrenzen
+
+**Ist.** [Umgebungsprüfung](../../src/lib/env.ts) verlangt gültige DB-URL, zwei separate Secret-Variablennamen mit jeweils mindestens 32 UTF-8-Bytes und ohne erkannte Platzhalter. Öffentliche Produktions-URL muss HTTPS nutzen. Verschiedenheit beider Geheimnisse gesondert sicherstellen. [Header](../../next.config.ts) setzen CSP, HSTS in Produktion, COOP, Frame-Verbot, nosniff, Referrer- und Berechtigungsregeln. Inline-Skripte und -Styles bleiben erlaubt. Nonce-Konzept vor Verschärfung mit Next testen. Rollen- und Passwortkontrollen siehe [Anmeldung](AUTHENTICATION.md).
+
+## Bedrohungsmodell für den Ausbau
+
+| Grenze und Schaden | Gegenmaßnahme im Vorschlag | Abnahme in isolierter Umgebung |
+|---|---|---|
+| Internet → Login, erratene Zugangsdaten, Kontenermittlung | gleiches Fehlerbild, Dummyvergleich, geteilte IP-/Kontolimits, stufenweise Verzögerung, keine dauerhafte Sperre durch Dritte | 429 mit Retry-After, unbekanntes und gesperrtes Konto gleich, Proxy-IP überprüft |
+| Gerät → API, verlorenes Gerät oder Replay | kurzlebiger Bearer, Rotation, Wiederverwendungserkennung, Widerruf, keine Redirects an fremde Hosts | Familienwiderruf und keine automatische Wiederholung verbrauchter Grants |
+| Fremde Ressource, alte Adminrolle | aktuelle DB-Prüfung in jedem Dienst, Eigentümerfilter, DTO-Whitelist, letzte aktive Administration erhalten | zwei Testkonten und Rollenwechsel während Sitzung |
+| Vertrauliche Tipps vor Frist | zentraler DisclosurePolicy-Filter vor Aggregation und Serialisierung, keine fremden Werte in Ranking, Suche, Cache oder Push | Antwortkörper inklusive RSC und historischem Tag prüfen |
+| Gleichzeitige Geräte, veralteter Stand | Version, idempotenter Befehl und Serializable, DB-Zeit für Lease und verlässliche Serveruhr | zwei parallele Änderungen, eine gültige Revision |
+| Anbieter → Datenbank, Korrekturen | feste erlaubte HTTPS-Ziele, begrenzte Antwortgröße und Zeit, Zod, ID-Bindung, keine externen Bildfetches aus Nutzereingaben | unvollständiges Array verändert keine Punkte |
+| Cron und Admin | getrennte Schlüssel, minimale Berechtigungen, erneute Passwortprüfung bei Rollen, Sperren, Korrektur und Backup, pseudonymes Änderungsjournal | kein mobiler Zugriff auf Cron oder Backups |
+| Push und Sperrbildschirm | Zweck und Umgebung binden, Token verschlüsseln, keine Spitznamen oder Tipps standardmäßig, Abmeldung räumt Ziele | APNs-Test mit zwei Konten auf einem Gerät |
+| Restore und alte Tokens | Wartungsmodus, Gerätegeheimnisse und Outbox aus App-Export ausschließen, nach SQL-Restore globale Sitzungsgeneration und Schlüssel erneuern | alte Cookies, Token und veraltete Jobs bleiben unwirksam |
+
+**Webgrenze.** NextAuth-eigene CSRF-Prüfungen beibehalten, mutierende Cookie-Wege nur mit gültigem Origin/Host und CSRF-Schutz. Kein schreibendes GET. Native v1 ausschließlich mit explizitem Bearer oder eigenem Login/Refresh, Cookies ignorieren, keine pauschalen CORS-Freigaben. Native Apps unterliegen keinem Browser-CORS. Cron getrennt mit konstantzeitlicher Prüfung, rotierbarem Secret und zusätzlicher Taktgrenze. ATS ohne Ausnahmen, Zertifikatsprüfung des Systems, keine privaten Schlüssel im App-Binary. [ATS](https://developer.apple.com/documentation/security/preventing-insecure-network-connections) und [OWASP](https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html).
+
+**Passwörter.** Bestehende bcrypt-Hashes kompatibel lesen, neue Passwörter nie still kürzen. Beim nächsten bestätigten Login optional schrittweiser Algorithmuswechsel nach [OWASP](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html) und Lastmessung. Geteilte Limits für Web und API zentralisieren, langlebige sensible Zähler in MariaDB, pro Instanz kurzer Vorfilter. Vor zusätzlicher Infrastruktur Last und Missbrauch prüfen.
+
+## Datenminimierung und Löschung
+
+- Eigenes Konto enthält private Stammdaten. Mitspieler benötigen Spitzname, Vereinswahl, Farbe und erlaubte Spielwerte. Kein Adressbuch, keine Analytics-SDKs. Feedback nur an Admin, kein Upload sensibler Screenshots. Gerätebezeichnung frei wählbar. Datenschutzhinweis nennt Verantwortlichkeit, Zweck, Empfänger, Speicherfristen, Rechte und Hosting. Anwendbarkeit der Haushaltsausnahme bei privater Runde und Reichweite einer Store-App vor Verteilung prüfen. [DSGVO](https://eur-lex.europa.eu/eli/reg/2016/679/oj/deu), insbesondere Art. 2, 5, 6, 13, 17, 25 und 32.
+- Vorschlag zur Entscheidung vor Registrierung im Store-Build. Konto in der App nach Passwort und gesondertem Dialog wirklich löschen. Letzter Admin überträgt Rolle zuerst. In einer Transaktion Feedback, persönliche Tipps, Konto, Sitzungen, Push-Zuordnungen und persönliche Warteschlangen entfernen, Farbe freigeben, Revision erhöhen, Ranglisten neu berechnen. Dadurch ändert sich Historie. Anonyme Erhaltung nur nach gesonderter Freigabe und Prüfung der Reidentifizierbarkeit in der kleinen Runde. Löschjournal für erneute Anwendung nach Restore ohne Klartextprofile vorsehen.
+- Vorgeschlagene Fristen für die Abnahme sind 7 Tage für technische Logs, 30 Tage für abgeschlossene Rückmeldungen und minimierte Adminhistorie, 24 Stunden für Idempotenz, sofortiges Entfernen ungültiger Push-Ziele, begrenzte geschützte Backups mit dokumentiertem Ablauf. Konkrete Sicherungsrotation mit [Betriebsregeln](../operations/backups-and-rollback.md) abgleichen. Konto- und Rechtefragen vor Freigabe entscheiden.
+- Strukturierte Protokolle enthalten Request-ID, Routenvorlage, Fehlercode, Dauer und Revision. Keine Request-Bodies, Queries mit Identifikatoren, Roh-IP, Header, Passwörter, Token, Torschützernamen, Tipps, E-Mail, Feedback oder ganze Providerantworten. Auch Reverse Proxy und Crashreports prüfen. OSLog mit privater Voreinstellung. Schlüssel für APNs, HMAC und Datenverschlüsselung außerhalb von Code und Backups getrennt halten, Rotation mit Schlüsselversion. Versandtoken sind zustellbar verschlüsselt, Login-Token nur als Digest.
+- Bei Verdacht betroffene Familie oder alle Sitzungen widerrufen, Versand stoppen, Schlüssel rotieren, Umfang anhand minimierter Prüfspur bestimmen, Informations- und Meldepflichten fachlich prüfen. Wiederaufnahme erst nach isoliertem Widerrufs- und Restore-Test. [Offene Punkte](OPEN-QUESTIONS.md).

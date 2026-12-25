@@ -1,0 +1,4193 @@
+openapi: 3.1.0
+info:
+  title: Kicktipp Deluxe
+  version: 1.0.0-proposed
+  description: Vertragsentwurf. Die beschriebenen Routen sind noch nicht implementiert.
+  license:
+    name: Privates Projekt
+    url: https://github.com/cdierks/kicktipp-deluxe#lizenz
+servers:
+  - url: https://example.invalid/api/v1
+    description: Reservierte Beispieladresse
+tags:
+  - name: Zugang
+    description: Operationen für Zugang
+  - name: Konto
+    description: Operationen für Konto
+  - name: Spielbetrieb
+    description: Operationen für Spielbetrieb
+  - name: Mitteilungen
+    description: Operationen für Mitteilungen
+  - name: Verwaltung
+    description: Operationen für Verwaltung
+paths:
+  /status:
+    get:
+      operationId: getStatus
+      tags:
+        - Zugang
+      summary: Konfiguration und Serverzeit ohne Kontodaten
+      security: []
+      x-access: öffentlich
+      x-rate-limit: 30/min IP
+      responses:
+        '200':
+          description: Erfolgreich
+          headers:
+            Cache-Control:
+              required: true
+              schema:
+                type: string
+                enum:
+                  - no-store
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Status'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '500':
+          $ref: '#/components/responses/Error500'
+  /registrations:
+    post:
+      operationId: register
+      tags:
+        - Zugang
+      summary: Konto bei offener Registrierung anlegen
+      security: []
+      x-access: öffentlich
+      x-rate-limit: 5/15min IP
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Registration'
+      responses:
+        '204':
+          description: Erfolgreich ohne Inhalt
+          headers:
+            Cache-Control:
+              required: true
+              schema:
+                type: string
+                enum:
+                  - no-store
+        '400':
+          $ref: '#/components/responses/Error400'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '413':
+          $ref: '#/components/responses/Error413'
+        '415':
+          $ref: '#/components/responses/Error415'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '500':
+          $ref: '#/components/responses/Error500'
+  /auth/login:
+    post:
+      operationId: login
+      tags:
+        - Zugang
+      summary: Gerät anmelden
+      security: []
+      x-access: öffentlich
+      x-rate-limit: 50/15min IP + 30/15min account + 10/15min pair
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Login'
+      responses:
+        '200':
+          description: Erfolgreich
+          headers:
+            Cache-Control:
+              required: true
+              schema:
+                type: string
+                enum:
+                  - no-store
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Credentials'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '413':
+          $ref: '#/components/responses/Error413'
+        '415':
+          $ref: '#/components/responses/Error415'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '500':
+          $ref: '#/components/responses/Error500'
+  /auth/refresh:
+    post:
+      operationId: refreshSession
+      tags:
+        - Zugang
+      summary: Einmaliges Refresh-Token rotieren
+      security: []
+      x-access: Refresh
+      x-rate-limit: 12/min session + 60/min IP
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Refresh'
+      responses:
+        '200':
+          description: Erfolgreich
+          headers:
+            Cache-Control:
+              required: true
+              schema:
+                type: string
+                enum:
+                  - no-store
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Credentials'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '413':
+          $ref: '#/components/responses/Error413'
+        '415':
+          $ref: '#/components/responses/Error415'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '500':
+          $ref: '#/components/responses/Error500'
+  /auth/logout:
+    post:
+      operationId: logout
+      tags:
+        - Zugang
+      summary: Aktuelle Gerätesitzung widerrufen
+      security:
+        - deviceToken: []
+      x-access: Konto
+      x-rate-limit: 30/min user
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '204':
+          description: Erfolgreich ohne Inhalt
+          headers:
+            Cache-Control:
+              required: true
+              schema:
+                type: string
+                enum:
+                  - no-store
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '500':
+          $ref: '#/components/responses/Error500'
+  /auth/logout-all:
+    post:
+      operationId: logoutAll
+      tags:
+        - Zugang
+      summary: Alle Geräte und Websitzungen abmelden
+      security:
+        - deviceToken: []
+      x-access: Konto
+      x-rate-limit: 8/15min user+IP
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Confirm'
+      responses:
+        '204':
+          description: Erfolgreich ohne Inhalt
+          headers:
+            Cache-Control:
+              required: true
+              schema:
+                type: string
+                enum:
+                  - no-store
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '413':
+          $ref: '#/components/responses/Error413'
+        '415':
+          $ref: '#/components/responses/Error415'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '500':
+          $ref: '#/components/responses/Error500'
+  /sessions:
+    get:
+      operationId: listSessions
+      tags:
+        - Zugang
+      summary: Eigene aktive App-Sitzungen anzeigen
+      security:
+        - deviceToken: []
+      x-access: Konto
+      x-rate-limit: 120/min user
+      responses:
+        '200':
+          description: Erfolgreich
+          headers:
+            Cache-Control:
+              required: true
+              schema:
+                type: string
+                enum:
+                  - no-store
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Sessions'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '500':
+          $ref: '#/components/responses/Error500'
+  /sessions/{sessionId}:
+    delete:
+      operationId: revokeSession
+      tags:
+        - Zugang
+      summary: Eigene Gerätesitzung widerrufen
+      security:
+        - deviceToken: []
+      x-access: Konto
+      x-rate-limit: 30/min user
+      parameters:
+        - name: sessionId
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/Id'
+        - name: Idempotency-Key
+          in: header
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '204':
+          description: Erfolgreich ohne Inhalt
+          headers:
+            Cache-Control:
+              required: true
+              schema:
+                type: string
+                enum:
+                  - no-store
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '500':
+          $ref: '#/components/responses/Error500'
+  /me:
+    get:
+      operationId: getAccount
+      tags:
+        - Konto
+      summary: Eigenes Konto laden
+      security:
+        - deviceToken: []
+      x-access: Konto
+      x-rate-limit: 120/min user
+      responses:
+        '200':
+          description: Erfolgreich
+          headers:
+            Cache-Control:
+              required: true
+              schema:
+                type: string
+                enum:
+                  - no-store
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Account'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '500':
+          $ref: '#/components/responses/Error500'
+    put:
+      operationId: updateAccount
+      tags:
+        - Konto
+      summary: Profil ersetzen und E-Mail-Wechsel bestätigen
+      security:
+        - deviceToken: []
+      x-access: Konto
+      x-rate-limit: 8/15min user+IP
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProfileUpdate'
+      responses:
+        '200':
+          description: Erfolgreich
+          headers:
+            Cache-Control:
+              required: true
+              schema:
+                type: string
+                enum:
+                  - no-store
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Account'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '413':
+          $ref: '#/components/responses/Error413'
+        '415':
+          $ref: '#/components/responses/Error415'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '500':
+          $ref: '#/components/responses/Error500'
+  /me/password:
+    post:
+      operationId: changePassword
+      tags:
+        - Konto
+      summary: Passwort ändern und alle Sitzungen widerrufen
+      security:
+        - deviceToken: []
+      x-access: Konto
+      x-rate-limit: 8/15min user+IP
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PasswordChange'
+      responses:
+        '204':
+          description: Erfolgreich ohne Inhalt
+          headers:
+            Cache-Control:
+              required: true
+              schema:
+                type: string
+                enum:
+                  - no-store
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '413':
+          $ref: '#/components/responses/Error413'
+        '415':
+          $ref: '#/components/responses/Error415'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '500':
+          $ref: '#/components/responses/Error500'
+  /me/deletion:
+    post:
+      operationId: deleteAccount
+      tags:
+        - Konto
+      summary: Konto nach erneuter Bestätigung löschen
+      security:
+        - deviceToken: []
+      x-access: Konto
+      x-rate-limit: 8/15min user+IP
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Confirm'
+      responses:
+        '204':
+          description: Erfolgreich ohne Inhalt
+          headers:
+            Cache-Control:
+              required: true
+              schema:
+                type: string
+                enum:
+                  - no-store
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '413':
+          $ref: '#/components/responses/Error413'
+        '415':
+          $ref: '#/components/responses/Error415'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '500':
+          $ref: '#/components/responses/Error500'
+  /me/intro:
+    put:
+      operationId: finishIntro
+      tags:
+        - Konto
+      summary: Einführung als erledigt markieren
+      security:
+        - deviceToken: []
+      x-access: Konto
+      x-rate-limit: 30/min user
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '204':
+          description: Erfolgreich ohne Inhalt
+          headers:
+            Cache-Control:
+              required: true
+              schema:
+                type: string
+                enum:
+                  - no-store
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '500':
+          $ref: '#/components/responses/Error500'
+  /me/color:
+    put:
+      operationId: setColor
+      tags:
+        - Konto
+      summary: Farbe wählen oder freigeben
+      security:
+        - deviceToken: []
+      x-access: Konto
+      x-rate-limit: 30/min user
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ColorChoice'
+      responses:
+        '200':
+          description: Erfolgreich
+          headers:
+            Cache-Control:
+              required: true
+              schema:
+                type: string
+                enum:
+                  - no-store
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Account'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '413':
+          $ref: '#/components/responses/Error413'
+        '415':
+          $ref: '#/components/responses/Error415'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '500':
+          $ref: '#/components/responses/Error500'
+  /clubs:
+    get:
+      operationId: listClubs
+      tags:
+        - Konto
+      summary: Vereinsauswahl für Registrierung und Profil laden
+      security: []
+      x-access: öffentlich
+      x-rate-limit: 30/min IP
+      responses:
+        '200':
+          description: Erfolgreich
+          headers:
+            Cache-Control:
+              required: true
+              schema:
+                type: string
+                enum:
+                  - no-store
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Clubs'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '500':
+          $ref: '#/components/responses/Error500'
+  /palette:
+    get:
+      operationId: listColors
+      tags:
+        - Konto
+      summary: Farben mit Verfügbarkeit laden
+      security:
+        - deviceToken: []
+      x-access: Konto
+      x-rate-limit: 120/min user
+      responses:
+        '200':
+          description: Erfolgreich
+          headers:
+            Cache-Control:
+              required: true
+              schema:
+                type: string
+                enum:
+                  - no-store
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Palette'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '500':
+          $ref: '#/components/responses/Error500'
+  /seasons:
+    get:
+      operationId: listSeasons
+      tags:
+        - Spielbetrieb
+      summary: Saisons nach Startjahr absteigend laden
+      security:
+        - deviceToken: []
+      x-access: Konto
+      x-rate-limit: 120/min user
+      responses:
+        '200':
+          description: Erfolgreich
+          headers:
+            Cache-Control:
+              required: true
+              schema:
+                type: string
+                enum:
+                  - no-store
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Seasons'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '500':
+          $ref: '#/components/responses/Error500'
+  /seasons/{seasonId}/matchdays:
+    get:
+      operationId: listMatchdays
+      tags:
+        - Spielbetrieb
+      summary: Spieltage aufsteigend samt Fristen laden
+      security:
+        - deviceToken: []
+      x-access: Konto
+      x-rate-limit: 120/min user
+      parameters:
+        - name: seasonId
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/Id'
+      responses:
+        '200':
+          description: Erfolgreich
+          headers:
+            Cache-Control:
+              required: true
+              schema:
+                type: string
+                enum:
+                  - no-store
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Days'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '500':
+          $ref: '#/components/responses/Error500'
+  /matchdays/{matchdayId}:
+    get:
+      operationId: getBoard
+      tags:
+        - Spielbetrieb
+      summary: Spieltag mit Partien und beiden Ranglisten abrufen
+      security:
+        - deviceToken: []
+      x-access: Konto
+      x-rate-limit: 120/min user
+      parameters:
+        - name: matchdayId
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/Id'
+      responses:
+        '200':
+          description: Erfolgreich
+          headers:
+            Cache-Control:
+              required: true
+              schema:
+                type: string
+                enum:
+                  - no-store
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Board'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '500':
+          $ref: '#/components/responses/Error500'
+  /matchdays/{matchdayId}/predictions:
+    get:
+      operationId: getPredictions
+      tags:
+        - Spielbetrieb
+      summary: Eigenen Tippbogen samt Revision abrufen
+      security:
+        - deviceToken: []
+      x-access: Konto
+      x-rate-limit: 120/min user
+      parameters:
+        - name: matchdayId
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/Id'
+      responses:
+        '200':
+          description: Erfolgreich
+          headers:
+            Cache-Control:
+              required: true
+              schema:
+                type: string
+                enum:
+                  - no-store
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PredictionSheet'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '500':
+          $ref: '#/components/responses/Error500'
+    put:
+      operationId: replacePredictions
+      tags:
+        - Spielbetrieb
+      summary: Vollständigen eigenen Tippbogen atomar ersetzen
+      security:
+        - deviceToken: []
+      x-access: Konto
+      x-rate-limit: 60/min user
+      parameters:
+        - name: matchdayId
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/Id'
+        - name: Idempotency-Key
+          in: header
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Replacement'
+      responses:
+        '200':
+          description: Erfolgreich
+          headers:
+            Cache-Control:
+              required: true
+              schema:
+                type: string
+                enum:
+                  - no-store
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PredictionSheet'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '413':
+          $ref: '#/components/responses/Error413'
+        '415':
+          $ref: '#/components/responses/Error415'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '500':
+          $ref: '#/components/responses/Error500'
+  /matches/{matchId}/comparison:
+    get:
+      operationId: getComparison
+      tags:
+        - Spielbetrieb
+      summary: Freigegebene Tipps und Joker vergleichen
+      security:
+        - deviceToken: []
+      x-access: Konto
+      x-rate-limit: 120/min user
+      parameters:
+        - name: matchId
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/Id'
+      responses:
+        '200':
+          description: Erfolgreich
+          headers:
+            Cache-Control:
+              required: true
+              schema:
+                type: string
+                enum:
+                  - no-store
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Comparison'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '500':
+          $ref: '#/components/responses/Error500'
+  /matchdays/{matchdayId}/ranking:
+    get:
+      operationId: getDayRanking
+      tags:
+        - Spielbetrieb
+      summary: Tagesrangliste abrufen
+      security:
+        - deviceToken: []
+      x-access: Konto
+      x-rate-limit: 120/min user
+      parameters:
+        - name: matchdayId
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/Id'
+      responses:
+        '200':
+          description: Erfolgreich
+          headers:
+            Cache-Control:
+              required: true
+              schema:
+                type: string
+                enum:
+                  - no-store
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Ranking'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '500':
+          $ref: '#/components/responses/Error500'
+  /seasons/{seasonId}/ranking:
+    get:
+      operationId: getSeasonRanking
+      tags:
+        - Spielbetrieb
+      summary: Saisonrangliste abrufen
+      security:
+        - deviceToken: []
+      x-access: Konto
+      x-rate-limit: 120/min user
+      parameters:
+        - name: seasonId
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/Id'
+      responses:
+        '200':
+          description: Erfolgreich
+          headers:
+            Cache-Control:
+              required: true
+              schema:
+                type: string
+                enum:
+                  - no-store
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Ranking'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '500':
+          $ref: '#/components/responses/Error500'
+  /seasons/{seasonId}/standings:
+    get:
+      operationId: getStandings
+      tags:
+        - Spielbetrieb
+      summary: Gepufferte Bundesliga-Tabelle abrufen
+      security:
+        - deviceToken: []
+      x-access: Konto
+      x-rate-limit: 120/min user
+      parameters:
+        - name: seasonId
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/Id'
+      responses:
+        '200':
+          description: Erfolgreich
+          headers:
+            Cache-Control:
+              required: true
+              schema:
+                type: string
+                enum:
+                  - no-store
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Standings'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '500':
+          $ref: '#/components/responses/Error500'
+        '503':
+          $ref: '#/components/responses/Error503'
+  /seasons/{seasonId}/statistics:
+    get:
+      operationId: getStatistics
+      tags:
+        - Spielbetrieb
+      summary: Statistik für Saison oder freigegebenen Spieltag laden
+      security:
+        - deviceToken: []
+      x-access: Konto
+      x-rate-limit: 120/min user
+      parameters:
+        - name: seasonId
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/Id'
+        - name: matchdayId
+          in: query
+          schema:
+            $ref: '#/components/schemas/Id'
+      responses:
+        '200':
+          description: Erfolgreich
+          headers:
+            Cache-Control:
+              required: true
+              schema:
+                type: string
+                enum:
+                  - no-store
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Statistics'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '500':
+          $ref: '#/components/responses/Error500'
+  /seasons/{seasonId}/players/{playerId}:
+    get:
+      operationId: getPlayer
+      tags:
+        - Spielbetrieb
+      summary: Spielerprofil mit Saisonverlauf laden
+      security:
+        - deviceToken: []
+      x-access: Konto
+      x-rate-limit: 120/min user
+      parameters:
+        - name: seasonId
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/Id'
+        - name: playerId
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/Id'
+      responses:
+        '200':
+          description: Erfolgreich
+          headers:
+            Cache-Control:
+              required: true
+              schema:
+                type: string
+                enum:
+                  - no-store
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Performance'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '500':
+          $ref: '#/components/responses/Error500'
+  /feedback:
+    post:
+      operationId: sendFeedback
+      tags:
+        - Konto
+      summary: Rückmeldung abgeben
+      security:
+        - deviceToken: []
+      x-access: Konto
+      x-rate-limit: 5/10min user
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FeedbackInput'
+      responses:
+        '204':
+          description: Erfolgreich ohne Inhalt
+          headers:
+            Cache-Control:
+              required: true
+              schema:
+                type: string
+                enum:
+                  - no-store
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '413':
+          $ref: '#/components/responses/Error413'
+        '415':
+          $ref: '#/components/responses/Error415'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '500':
+          $ref: '#/components/responses/Error500'
+  /me/notifications:
+    get:
+      operationId: getNotifications
+      tags:
+        - Mitteilungen
+      summary: Benachrichtigungseinstellungen laden
+      security:
+        - deviceToken: []
+      x-access: Konto
+      x-rate-limit: 120/min user
+      responses:
+        '200':
+          description: Erfolgreich
+          headers:
+            Cache-Control:
+              required: true
+              schema:
+                type: string
+                enum:
+                  - no-store
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NotificationSettings'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '500':
+          $ref: '#/components/responses/Error500'
+    put:
+      operationId: updateNotifications
+      tags:
+        - Mitteilungen
+      summary: Benachrichtigungen kontoweit konfigurieren
+      security:
+        - deviceToken: []
+      x-access: Konto
+      x-rate-limit: 30/min user
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NotificationSettings'
+      responses:
+        '200':
+          description: Erfolgreich
+          headers:
+            Cache-Control:
+              required: true
+              schema:
+                type: string
+                enum:
+                  - no-store
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NotificationSettings'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '413':
+          $ref: '#/components/responses/Error413'
+        '415':
+          $ref: '#/components/responses/Error415'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '500':
+          $ref: '#/components/responses/Error500'
+  /me/push-token:
+    put:
+      operationId: registerPush
+      tags:
+        - Mitteilungen
+      summary: APNs-Ziel der aktuellen Sitzung ersetzen
+      security:
+        - deviceToken: []
+      x-access: Konto
+      x-rate-limit: 30/min user
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PushRegistration'
+      responses:
+        '204':
+          description: Erfolgreich ohne Inhalt
+          headers:
+            Cache-Control:
+              required: true
+              schema:
+                type: string
+                enum:
+                  - no-store
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '413':
+          $ref: '#/components/responses/Error413'
+        '415':
+          $ref: '#/components/responses/Error415'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '500':
+          $ref: '#/components/responses/Error500'
+    delete:
+      operationId: unregisterPush
+      tags:
+        - Mitteilungen
+      summary: APNs-Ziel der aktuellen Sitzung entfernen
+      security:
+        - deviceToken: []
+      x-access: Konto
+      x-rate-limit: 30/min user
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '204':
+          description: Erfolgreich ohne Inhalt
+          headers:
+            Cache-Control:
+              required: true
+              schema:
+                type: string
+                enum:
+                  - no-store
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '500':
+          $ref: '#/components/responses/Error500'
+  /me/push-to-start:
+    put:
+      operationId: registerStartToken
+      tags:
+        - Mitteilungen
+      summary: Aktivitätsstart für dieses Gerät erlauben
+      security:
+        - deviceToken: []
+      x-access: Konto
+      x-rate-limit: 30/min user
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PushRegistration'
+      responses:
+        '204':
+          description: Erfolgreich ohne Inhalt
+          headers:
+            Cache-Control:
+              required: true
+              schema:
+                type: string
+                enum:
+                  - no-store
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '413':
+          $ref: '#/components/responses/Error413'
+        '415':
+          $ref: '#/components/responses/Error415'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '500':
+          $ref: '#/components/responses/Error500'
+    delete:
+      operationId: unregisterStartToken
+      tags:
+        - Mitteilungen
+      summary: Aktivitätsstart deaktivieren
+      security:
+        - deviceToken: []
+      x-access: Konto
+      x-rate-limit: 30/min user
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '204':
+          description: Erfolgreich ohne Inhalt
+          headers:
+            Cache-Control:
+              required: true
+              schema:
+                type: string
+                enum:
+                  - no-store
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '500':
+          $ref: '#/components/responses/Error500'
+  /me/activities/{activityId}:
+    put:
+      operationId: registerActivity
+      tags:
+        - Mitteilungen
+      summary: Aktivität der Sitzung zuordnen oder Token aktualisieren
+      security:
+        - deviceToken: []
+      x-access: Konto
+      x-rate-limit: 30/min user
+      parameters:
+        - name: activityId
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/Id'
+        - name: Idempotency-Key
+          in: header
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ActivityRegistration'
+      responses:
+        '204':
+          description: Erfolgreich ohne Inhalt
+          headers:
+            Cache-Control:
+              required: true
+              schema:
+                type: string
+                enum:
+                  - no-store
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '413':
+          $ref: '#/components/responses/Error413'
+        '415':
+          $ref: '#/components/responses/Error415'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '500':
+          $ref: '#/components/responses/Error500'
+    delete:
+      operationId: endActivity
+      tags:
+        - Mitteilungen
+      summary: Updates für diese Aktivität stoppen
+      security:
+        - deviceToken: []
+      x-access: Konto
+      x-rate-limit: 30/min user
+      parameters:
+        - name: activityId
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/Id'
+        - name: Idempotency-Key
+          in: header
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '204':
+          description: Erfolgreich ohne Inhalt
+          headers:
+            Cache-Control:
+              required: true
+              schema:
+                type: string
+                enum:
+                  - no-store
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '500':
+          $ref: '#/components/responses/Error500'
+  /admin/users:
+    get:
+      operationId: listUsers
+      tags:
+        - Verwaltung
+      summary: Konten seitenweise anzeigen
+      security:
+        - deviceToken: []
+      x-access: ADMIN
+      x-rate-limit: 60/min admin
+      parameters:
+        - name: cursor
+          in: query
+          schema:
+            $ref: '#/components/schemas/Id'
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 25
+      responses:
+        '200':
+          description: Erfolgreich
+          headers:
+            Cache-Control:
+              required: true
+              schema:
+                type: string
+                enum:
+                  - no-store
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Users'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '500':
+          $ref: '#/components/responses/Error500'
+  /admin/users/{userId}/access:
+    put:
+      operationId: changeAccess
+      tags:
+        - Verwaltung
+      summary: Rolle und Sperre setzen
+      security:
+        - deviceToken: []
+      x-access: ADMIN
+      x-rate-limit: 8/15min admin+IP
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/Id'
+        - name: Idempotency-Key
+          in: header
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AccessChange'
+      responses:
+        '200':
+          description: Erfolgreich
+          headers:
+            Cache-Control:
+              required: true
+              schema:
+                type: string
+                enum:
+                  - no-store
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminUser'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '413':
+          $ref: '#/components/responses/Error413'
+        '415':
+          $ref: '#/components/responses/Error415'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '500':
+          $ref: '#/components/responses/Error500'
+  /admin/settings:
+    get:
+      operationId: getSettings
+      tags:
+        - Verwaltung
+      summary: Registrierung und Nachtragsfreigabe anzeigen
+      security:
+        - deviceToken: []
+      x-access: ADMIN
+      x-rate-limit: 60/min admin
+      responses:
+        '200':
+          description: Erfolgreich
+          headers:
+            Cache-Control:
+              required: true
+              schema:
+                type: string
+                enum:
+                  - no-store
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Settings'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '500':
+          $ref: '#/components/responses/Error500'
+    put:
+      operationId: setSettings
+      tags:
+        - Verwaltung
+      summary: Beide Schalter ersetzen
+      security:
+        - deviceToken: []
+      x-access: ADMIN
+      x-rate-limit: 20/min admin
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Settings'
+      responses:
+        '200':
+          description: Erfolgreich
+          headers:
+            Cache-Control:
+              required: true
+              schema:
+                type: string
+                enum:
+                  - no-store
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Settings'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '413':
+          $ref: '#/components/responses/Error413'
+        '415':
+          $ref: '#/components/responses/Error415'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '500':
+          $ref: '#/components/responses/Error500'
+  /admin/seasons:
+    post:
+      operationId: createSeason
+      tags:
+        - Verwaltung
+      summary: Saison anlegen
+      security:
+        - deviceToken: []
+      x-access: ADMIN
+      x-rate-limit: 20/min admin
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SeasonInput'
+      responses:
+        '201':
+          description: Erstellt
+          headers:
+            Cache-Control:
+              required: true
+              schema:
+                type: string
+                enum:
+                  - no-store
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Season'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '413':
+          $ref: '#/components/responses/Error413'
+        '415':
+          $ref: '#/components/responses/Error415'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '500':
+          $ref: '#/components/responses/Error500'
+  /admin/seasons/{seasonId}/active:
+    put:
+      operationId: activateSeason
+      tags:
+        - Verwaltung
+      summary: Saison exklusiv aktivieren
+      security:
+        - deviceToken: []
+      x-access: ADMIN
+      x-rate-limit: 20/min admin
+      parameters:
+        - name: seasonId
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/Id'
+        - name: Idempotency-Key
+          in: header
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Erfolgreich
+          headers:
+            Cache-Control:
+              required: true
+              schema:
+                type: string
+                enum:
+                  - no-store
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Season'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '500':
+          $ref: '#/components/responses/Error500'
+  /admin/seasons/{seasonId}:
+    delete:
+      operationId: deleteSeason
+      tags:
+        - Verwaltung
+      summary: Tippfreie Saison mit Spielen löschen
+      security:
+        - deviceToken: []
+      x-access: ADMIN
+      x-rate-limit: 20/min admin
+      parameters:
+        - name: seasonId
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/Id'
+        - name: Idempotency-Key
+          in: header
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '204':
+          description: Erfolgreich ohne Inhalt
+          headers:
+            Cache-Control:
+              required: true
+              schema:
+                type: string
+                enum:
+                  - no-store
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '500':
+          $ref: '#/components/responses/Error500'
+  /admin/seasons/{seasonId}/matchdays:
+    post:
+      operationId: createMatchday
+      tags:
+        - Verwaltung
+      summary: Spieltag anlegen
+      security:
+        - deviceToken: []
+      x-access: ADMIN
+      x-rate-limit: 20/min admin
+      parameters:
+        - name: seasonId
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/Id'
+        - name: Idempotency-Key
+          in: header
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DayInput'
+      responses:
+        '201':
+          description: Erstellt
+          headers:
+            Cache-Control:
+              required: true
+              schema:
+                type: string
+                enum:
+                  - no-store
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Day'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '413':
+          $ref: '#/components/responses/Error413'
+        '415':
+          $ref: '#/components/responses/Error415'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '500':
+          $ref: '#/components/responses/Error500'
+  /admin/matchdays/{matchdayId}/status:
+    put:
+      operationId: setDayStatus
+      tags:
+        - Verwaltung
+      summary: Status ändern und exklusive Aktivierung sichern
+      security:
+        - deviceToken: []
+      x-access: ADMIN
+      x-rate-limit: 20/min admin
+      parameters:
+        - name: matchdayId
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/Id'
+        - name: Idempotency-Key
+          in: header
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DayChange'
+      responses:
+        '200':
+          description: Erfolgreich
+          headers:
+            Cache-Control:
+              required: true
+              schema:
+                type: string
+                enum:
+                  - no-store
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Day'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '413':
+          $ref: '#/components/responses/Error413'
+        '415':
+          $ref: '#/components/responses/Error415'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '500':
+          $ref: '#/components/responses/Error500'
+  /admin/matchdays/{matchdayId}/deadline:
+    put:
+      operationId: setDeadline
+      tags:
+        - Verwaltung
+      summary: Offene Frist bearbeiten
+      security:
+        - deviceToken: []
+      x-access: ADMIN
+      x-rate-limit: 20/min admin
+      parameters:
+        - name: matchdayId
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/Id'
+        - name: Idempotency-Key
+          in: header
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DeadlineChange'
+      responses:
+        '200':
+          description: Erfolgreich
+          headers:
+            Cache-Control:
+              required: true
+              schema:
+                type: string
+                enum:
+                  - no-store
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Day'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '413':
+          $ref: '#/components/responses/Error413'
+        '415':
+          $ref: '#/components/responses/Error415'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '500':
+          $ref: '#/components/responses/Error500'
+  /admin/matchdays/{matchdayId}/sync:
+    post:
+      operationId: syncMatchday
+      tags:
+        - Verwaltung
+      summary: Anbieterabgleich für den gewählten Tag ausführen
+      security:
+        - deviceToken: []
+      x-access: ADMIN
+      x-rate-limit: 2/5min admin + league budget
+      parameters:
+        - name: matchdayId
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/Id'
+        - name: Idempotency-Key
+          in: header
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Erfolgreich
+          headers:
+            Cache-Control:
+              required: true
+              schema:
+                type: string
+                enum:
+                  - no-store
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SyncResult'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '500':
+          $ref: '#/components/responses/Error500'
+        '502':
+          $ref: '#/components/responses/Error502'
+        '503':
+          $ref: '#/components/responses/Error503'
+  /admin/matches/{matchId}/result:
+    put:
+      operationId: setResult
+      tags:
+        - Verwaltung
+      summary: Endstand korrigieren und sperren
+      security:
+        - deviceToken: []
+      x-access: ADMIN
+      x-rate-limit: 8/15min admin+IP
+      parameters:
+        - name: matchId
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/Id'
+        - name: Idempotency-Key
+          in: header
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ResultChange'
+      responses:
+        '200':
+          description: Erfolgreich
+          headers:
+            Cache-Control:
+              required: true
+              schema:
+                type: string
+                enum:
+                  - no-store
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Match'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '413':
+          $ref: '#/components/responses/Error413'
+        '415':
+          $ref: '#/components/responses/Error415'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '500':
+          $ref: '#/components/responses/Error500'
+  /admin/matches/{matchId}/unlock:
+    post:
+      operationId: releaseResult
+      tags:
+        - Verwaltung
+      summary: Anbieterkorrekturen wieder zulassen
+      security:
+        - deviceToken: []
+      x-access: ADMIN
+      x-rate-limit: 8/15min admin+IP
+      parameters:
+        - name: matchId
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/Id'
+        - name: Idempotency-Key
+          in: header
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReleaseLock'
+      responses:
+        '204':
+          description: Erfolgreich ohne Inhalt
+          headers:
+            Cache-Control:
+              required: true
+              schema:
+                type: string
+                enum:
+                  - no-store
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '413':
+          $ref: '#/components/responses/Error413'
+        '415':
+          $ref: '#/components/responses/Error415'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '500':
+          $ref: '#/components/responses/Error500'
+  /admin/matches/{matchId}/recalculation:
+    post:
+      operationId: recalculateMatch
+      tags:
+        - Verwaltung
+      summary: Begegnung neu bewerten
+      security:
+        - deviceToken: []
+      x-access: ADMIN
+      x-rate-limit: 20/min admin
+      parameters:
+        - name: matchId
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/Id'
+        - name: Idempotency-Key
+          in: header
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Erfolgreich
+          headers:
+            Cache-Control:
+              required: true
+              schema:
+                type: string
+                enum:
+                  - no-store
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Recalculation'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '500':
+          $ref: '#/components/responses/Error500'
+  /admin/matchdays/{matchdayId}/recalculation:
+    post:
+      operationId: recalculateDay
+      tags:
+        - Verwaltung
+      summary: Spieltag neu bewerten
+      security:
+        - deviceToken: []
+      x-access: ADMIN
+      x-rate-limit: 20/min admin
+      parameters:
+        - name: matchdayId
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/Id'
+        - name: Idempotency-Key
+          in: header
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Erfolgreich
+          headers:
+            Cache-Control:
+              required: true
+              schema:
+                type: string
+                enum:
+                  - no-store
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Recalculation'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '500':
+          $ref: '#/components/responses/Error500'
+  /admin/palette:
+    post:
+      operationId: addColor
+      tags:
+        - Verwaltung
+      summary: Farbe am Listenende anlegen
+      security:
+        - deviceToken: []
+      x-access: ADMIN
+      x-rate-limit: 20/min admin
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PaletteInput'
+      responses:
+        '201':
+          description: Erstellt
+          headers:
+            Cache-Control:
+              required: true
+              schema:
+                type: string
+                enum:
+                  - no-store
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaletteItem'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '413':
+          $ref: '#/components/responses/Error413'
+        '415':
+          $ref: '#/components/responses/Error415'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '500':
+          $ref: '#/components/responses/Error500'
+  /admin/palette/{colorId}:
+    delete:
+      operationId: removeColor
+      tags:
+        - Verwaltung
+      summary: Farbe und Zuordnungen entfernen
+      security:
+        - deviceToken: []
+      x-access: ADMIN
+      x-rate-limit: 20/min admin
+      parameters:
+        - name: colorId
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/Id'
+        - name: Idempotency-Key
+          in: header
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '204':
+          description: Erfolgreich ohne Inhalt
+          headers:
+            Cache-Control:
+              required: true
+              schema:
+                type: string
+                enum:
+                  - no-store
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '500':
+          $ref: '#/components/responses/Error500'
+  /admin/feedback:
+    get:
+      operationId: listFeedback
+      tags:
+        - Verwaltung
+      summary: Rückmeldungen filtern und blättern
+      security:
+        - deviceToken: []
+      x-access: ADMIN
+      x-rate-limit: 60/min admin
+      parameters:
+        - name: cursor
+          in: query
+          schema:
+            $ref: '#/components/schemas/Id'
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 25
+        - name: status
+          in: query
+          schema:
+            $ref: '#/components/schemas/FeedbackStatus'
+      responses:
+        '200':
+          description: Erfolgreich
+          headers:
+            Cache-Control:
+              required: true
+              schema:
+                type: string
+                enum:
+                  - no-store
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FeedbackPage'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '500':
+          $ref: '#/components/responses/Error500'
+  /admin/feedback/{feedbackId}/status:
+    put:
+      operationId: setFeedbackStatus
+      tags:
+        - Verwaltung
+      summary: Bearbeitungsstatus setzen
+      security:
+        - deviceToken: []
+      x-access: ADMIN
+      x-rate-limit: 20/min admin
+      parameters:
+        - name: feedbackId
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/Id'
+        - name: Idempotency-Key
+          in: header
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FeedbackChange'
+      responses:
+        '200':
+          description: Erfolgreich
+          headers:
+            Cache-Control:
+              required: true
+              schema:
+                type: string
+                enum:
+                  - no-store
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Feedback'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '413':
+          $ref: '#/components/responses/Error413'
+        '415':
+          $ref: '#/components/responses/Error415'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '500':
+          $ref: '#/components/responses/Error500'
+  /admin/feedback/{feedbackId}:
+    delete:
+      operationId: deleteFeedback
+      tags:
+        - Verwaltung
+      summary: Rückmeldung endgültig löschen
+      security:
+        - deviceToken: []
+      x-access: ADMIN
+      x-rate-limit: 20/min admin
+      parameters:
+        - name: feedbackId
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/Id'
+        - name: Idempotency-Key
+          in: header
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '204':
+          description: Erfolgreich ohne Inhalt
+          headers:
+            Cache-Control:
+              required: true
+              schema:
+                type: string
+                enum:
+                  - no-store
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '500':
+          $ref: '#/components/responses/Error500'
+components:
+  securitySchemes:
+    deviceToken:
+      type: http
+      scheme: bearer
+      bearerFormat: Opaque
+  schemas:
+    Id:
+      type: string
+      minLength: 1
+      maxLength: 191
+    Name:
+      type: string
+      minLength: 2
+      maxLength: 100
+    Email:
+      type: string
+      minLength: 3
+      maxLength: 191
+      format: email
+    Nickname:
+      type: string
+      minLength: 2
+      maxLength: 20
+      pattern: ^[a-zA-Z0-9_]+$
+    Hex:
+      type: string
+      minLength: 7
+      maxLength: 7
+      pattern: ^#[a-fA-F0-9]{6}$
+    Year:
+      type: string
+      minLength: 4
+      maxLength: 4
+      pattern: ^[0-9]{4}$
+    Team:
+      type: string
+      minLength: 1
+      maxLength: 191
+    Favorite:
+      type: string
+      minLength: 1
+      maxLength: 120
+    Label:
+      type: string
+      minLength: 1
+      maxLength: 50
+    Time:
+      type: string
+      minLength: 1
+      maxLength: 40
+      format: date-time
+      description: RFC 3339, Ausgabe in UTC mit Z.
+    Password:
+      type: string
+      minLength: 1
+      maxLength: 1024
+      format: password
+    NewPassword:
+      type: string
+      minLength: 8
+      maxLength: 128
+      format: password
+      description: Zusätzlich höchstens 72 UTF-8-Bytes. Kein Trimmen.
+    Token:
+      type: string
+      minLength: 32
+      maxLength: 1024
+    Revision:
+      type: string
+      minLength: 1
+      maxLength: 128
+    Note:
+      type: string
+      minLength: 1
+      maxLength: 3000
+    Clock:
+      type: string
+      minLength: 5
+      maxLength: 5
+      pattern: ^([01][0-9]|2[0-3]):[0-5][0-9]$
+    JokerPoints:
+      type: integer
+      enum:
+        - 0
+        - 2
+        - 4
+        - 6
+        - 8
+    Role:
+      type: string
+      enum:
+        - USER
+        - ADMIN
+    Category:
+      type: string
+      enum:
+        - ERROR
+        - IDEA
+        - OTHER
+    FeedbackStatus:
+      type: string
+      enum:
+        - NEW
+        - ACTIVE
+        - DONE
+    DayStatus:
+      type: string
+      enum:
+        - UPCOMING
+        - ACTIVE
+        - CLOSED
+        - COMPLETED
+    Phase:
+      type: string
+      enum:
+        - SCHEDULED
+        - AWAITING
+        - LIVE
+        - HALF_TIME
+        - INTERRUPTED
+        - POSTPONED
+        - ABANDONED
+        - COMPLETED
+        - REVIEW
+    Source:
+      type: string
+      enum:
+        - OPENLIGADB
+        - MANUAL
+    Channel:
+      type: string
+      enum:
+        - MISSING
+        - DEADLINE
+        - START
+        - GOAL
+        - POINTS
+        - JOKER
+        - MATCH_END
+        - DAY_END
+        - RANK
+        - CORRECTION
+    DevicePlatform:
+      type: string
+      enum:
+        - IOS
+        - IPADOS
+        - WATCHOS
+        - MACOS
+    ProblemCode:
+      type: string
+      enum:
+        - BAD_REQUEST
+        - INVALID_CREDENTIALS
+        - UNAUTHORIZED
+        - SESSION_REVOKED
+        - FORBIDDEN
+        - STEP_UP_REQUIRED
+        - REGISTRATION_CLOSED
+        - NOT_FOUND
+        - CONFLICT
+        - ACCOUNT_CONFLICT
+        - STALE_REVISION
+        - FIXTURES_CHANGED
+        - DEADLINE_PASSED
+        - INACTIVE_MATCHDAY
+        - COLOR_TAKEN
+        - LAST_ADMIN
+        - SEASON_HAS_TIPS
+        - SYNC_BUSY
+        - IDEMPOTENCY_CONFLICT
+        - INVALID_INPUT
+        - INVALID_JOKER
+        - RATE_LIMITED
+        - PAYLOAD_TOO_LARGE
+        - UNSUPPORTED_MEDIA
+        - PROVIDER_INVALID
+        - PROVIDER_UNAVAILABLE
+        - INTERNAL_ERROR
+    Violation:
+      type: object
+      required:
+        - field
+        - code
+      properties:
+        field:
+          $ref: '#/components/schemas/Id'
+        code:
+          $ref: '#/components/schemas/Id'
+    Problem:
+      type: object
+      required:
+        - code
+        - message
+        - requestId
+      properties:
+        code:
+          $ref: '#/components/schemas/ProblemCode'
+        message:
+          $ref: '#/components/schemas/Note'
+        requestId:
+          $ref: '#/components/schemas/Id'
+        fields:
+          type: array
+          items:
+            $ref: '#/components/schemas/Violation'
+    Status:
+      type: object
+      required:
+        - serverTime
+        - registrationEnabled
+        - liveEnabled
+      properties:
+        serverTime:
+          $ref: '#/components/schemas/Time'
+        registrationEnabled:
+          type: boolean
+        liveEnabled:
+          type: boolean
+    Login:
+      type: object
+      required:
+        - email
+        - password
+        - deviceName
+        - platform
+      properties:
+        email:
+          $ref: '#/components/schemas/Email'
+        password:
+          $ref: '#/components/schemas/Password'
+        deviceName:
+          $ref: '#/components/schemas/Label'
+        platform:
+          $ref: '#/components/schemas/DevicePlatform'
+      additionalProperties: false
+    Registration:
+      type: object
+      required:
+        - email
+        - password
+        - name
+        - nickname
+        - favoriteTeam
+      properties:
+        email:
+          $ref: '#/components/schemas/Email'
+        password:
+          $ref: '#/components/schemas/NewPassword'
+        name:
+          $ref: '#/components/schemas/Name'
+        nickname:
+          $ref: '#/components/schemas/Nickname'
+        favoriteTeam:
+          anyOf:
+            - $ref: '#/components/schemas/Favorite'
+            - type: 'null'
+      additionalProperties: false
+    Refresh:
+      type: object
+      required:
+        - refreshToken
+      properties:
+        refreshToken:
+          $ref: '#/components/schemas/Token'
+      additionalProperties: false
+    Credentials:
+      type: object
+      required:
+        - sessionId
+        - accessToken
+        - accessExpiresAt
+        - refreshToken
+        - refreshExpiresAt
+      properties:
+        sessionId:
+          $ref: '#/components/schemas/Id'
+        accessToken:
+          $ref: '#/components/schemas/Token'
+        accessExpiresAt:
+          $ref: '#/components/schemas/Time'
+        refreshToken:
+          $ref: '#/components/schemas/Token'
+        refreshExpiresAt:
+          $ref: '#/components/schemas/Time'
+    Session:
+      type: object
+      required:
+        - id
+        - deviceName
+        - platform
+        - createdAt
+        - lastSeenAt
+        - expiresAt
+        - current
+      properties:
+        id:
+          $ref: '#/components/schemas/Id'
+        deviceName:
+          $ref: '#/components/schemas/Label'
+        platform:
+          $ref: '#/components/schemas/DevicePlatform'
+        createdAt:
+          $ref: '#/components/schemas/Time'
+        lastSeenAt:
+          $ref: '#/components/schemas/Time'
+        expiresAt:
+          $ref: '#/components/schemas/Time'
+        current:
+          type: boolean
+    Sessions:
+      type: object
+      required:
+        - items
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Session'
+    Confirm:
+      type: object
+      required:
+        - currentPassword
+      properties:
+        currentPassword:
+          $ref: '#/components/schemas/Password'
+      additionalProperties: false
+    ProfileUpdate:
+      type: object
+      required:
+        - email
+        - name
+        - nickname
+        - favoriteTeam
+      properties:
+        email:
+          $ref: '#/components/schemas/Email'
+        name:
+          $ref: '#/components/schemas/Name'
+        nickname:
+          $ref: '#/components/schemas/Nickname'
+        favoriteTeam:
+          anyOf:
+            - $ref: '#/components/schemas/Favorite'
+            - type: 'null'
+        currentPassword:
+          $ref: '#/components/schemas/Password'
+      additionalProperties: false
+    PasswordChange:
+      type: object
+      required:
+        - currentPassword
+        - newPassword
+      properties:
+        currentPassword:
+          $ref: '#/components/schemas/Password'
+        newPassword:
+          $ref: '#/components/schemas/NewPassword'
+      additionalProperties: false
+    Account:
+      type: object
+      required:
+        - id
+        - name
+        - email
+        - nickname
+        - role
+        - color
+        - favoriteTeam
+        - introDone
+        - currentSeasonId
+        - activeMatchdayId
+      properties:
+        id:
+          $ref: '#/components/schemas/Id'
+        name:
+          $ref: '#/components/schemas/Name'
+        email:
+          $ref: '#/components/schemas/Email'
+        nickname:
+          $ref: '#/components/schemas/Nickname'
+        role:
+          $ref: '#/components/schemas/Role'
+        color:
+          anyOf:
+            - $ref: '#/components/schemas/Hex'
+            - type: 'null'
+        favoriteTeam:
+          anyOf:
+            - $ref: '#/components/schemas/Favorite'
+            - type: 'null'
+        introDone:
+          type: boolean
+        currentSeasonId:
+          anyOf:
+            - $ref: '#/components/schemas/Id'
+            - type: 'null'
+        activeMatchdayId:
+          anyOf:
+            - $ref: '#/components/schemas/Id'
+            - type: 'null'
+    Player:
+      type: object
+      required:
+        - id
+        - nickname
+        - color
+        - favoriteTeam
+      properties:
+        id:
+          $ref: '#/components/schemas/Id'
+        nickname:
+          $ref: '#/components/schemas/Nickname'
+        color:
+          anyOf:
+            - $ref: '#/components/schemas/Hex'
+            - type: 'null'
+        favoriteTeam:
+          anyOf:
+            - $ref: '#/components/schemas/Favorite'
+            - type: 'null'
+    Club:
+      type: object
+      required:
+        - name
+        - shortName
+        - league
+        - assetKey
+      properties:
+        name:
+          $ref: '#/components/schemas/Team'
+        shortName:
+          $ref: '#/components/schemas/Team'
+        league:
+          type: integer
+          minimum: 1
+          maximum: 3
+        assetKey:
+          anyOf:
+            - $ref: '#/components/schemas/Id'
+            - type: 'null'
+    Clubs:
+      type: object
+      required:
+        - items
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Club'
+    PaletteItem:
+      type: object
+      required:
+        - id
+        - hex
+        - label
+        - order
+        - available
+      properties:
+        id:
+          $ref: '#/components/schemas/Id'
+        hex:
+          $ref: '#/components/schemas/Hex'
+        label:
+          $ref: '#/components/schemas/Label'
+        order:
+          type: integer
+          minimum: 0
+        available:
+          type: boolean
+        claimedBy:
+          $ref: '#/components/schemas/Nickname'
+    Palette:
+      type: object
+      required:
+        - items
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/PaletteItem'
+    PaletteInput:
+      type: object
+      required:
+        - hex
+        - label
+      properties:
+        hex:
+          $ref: '#/components/schemas/Hex'
+        label:
+          $ref: '#/components/schemas/Label'
+      additionalProperties: false
+    ColorChoice:
+      type: object
+      required:
+        - hex
+      properties:
+        hex:
+          anyOf:
+            - $ref: '#/components/schemas/Hex'
+            - type: 'null'
+      additionalProperties: false
+    Season:
+      type: object
+      required:
+        - id
+        - year
+        - active
+      properties:
+        id:
+          $ref: '#/components/schemas/Id'
+        year:
+          $ref: '#/components/schemas/Year'
+        active:
+          type: boolean
+    Seasons:
+      type: object
+      required:
+        - items
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Season'
+    SeasonInput:
+      type: object
+      required:
+        - year
+      properties:
+        year:
+          $ref: '#/components/schemas/Year'
+      additionalProperties: false
+    Day:
+      type: object
+      required:
+        - id
+        - seasonId
+        - number
+        - status
+        - deadline
+        - effectiveDeadline
+        - disclosed
+        - editable
+        - lateEditing
+        - syncedAt
+        - matchCount
+        - missingCount
+      properties:
+        id:
+          $ref: '#/components/schemas/Id'
+        seasonId:
+          $ref: '#/components/schemas/Id'
+        number:
+          type: integer
+          minimum: 1
+          maximum: 34
+        status:
+          $ref: '#/components/schemas/DayStatus'
+        deadline:
+          $ref: '#/components/schemas/Time'
+        effectiveDeadline:
+          $ref: '#/components/schemas/Time'
+        disclosed:
+          type: boolean
+        editable:
+          type: boolean
+        lateEditing:
+          type: boolean
+        syncedAt:
+          anyOf:
+            - $ref: '#/components/schemas/Time'
+            - type: 'null'
+        matchCount:
+          type: integer
+          minimum: 0
+          maximum: 9
+        missingCount:
+          type: integer
+          minimum: 0
+          maximum: 9
+      description: editable und disclosed sind unabhängig. missingCount bezieht sich auf das aktuelle Konto.
+    Days:
+      type: object
+      required:
+        - items
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Day'
+    DayInput:
+      type: object
+      required:
+        - number
+        - deadline
+      properties:
+        number:
+          type: integer
+          minimum: 1
+          maximum: 34
+        deadline:
+          $ref: '#/components/schemas/Time'
+      additionalProperties: false
+    DayChange:
+      type: object
+      required:
+        - status
+      properties:
+        status:
+          $ref: '#/components/schemas/DayStatus'
+      additionalProperties: false
+    DeadlineChange:
+      type: object
+      required:
+        - deadline
+      properties:
+        deadline:
+          $ref: '#/components/schemas/Time'
+      additionalProperties: false
+    Score:
+      type: object
+      required:
+        - home
+        - away
+      properties:
+        home:
+          type: integer
+          minimum: 0
+          maximum: 99
+        away:
+          type: integer
+          minimum: 0
+          maximum: 99
+      additionalProperties: false
+    Prediction:
+      type: object
+      required:
+        - matchId
+        - home
+        - away
+        - joker
+      properties:
+        matchId:
+          $ref: '#/components/schemas/Id'
+        home:
+          type: integer
+          minimum: 0
+          maximum: 99
+        away:
+          type: integer
+          minimum: 0
+          maximum: 99
+        joker:
+          type: boolean
+      additionalProperties: false
+    PredictionSheet:
+      type: object
+      required:
+        - day
+        - revision
+        - matchIds
+        - predictions
+      properties:
+        day:
+          $ref: '#/components/schemas/Day'
+        revision:
+          $ref: '#/components/schemas/Revision'
+        matchIds:
+          type: array
+          items:
+            $ref: '#/components/schemas/Id'
+          minItems: 0
+          maxItems: 9
+        predictions:
+          type: array
+          items:
+            $ref: '#/components/schemas/Prediction'
+          minItems: 0
+          maxItems: 9
+    Replacement:
+      type: object
+      required:
+        - baseRevision
+        - matchIds
+        - predictions
+      properties:
+        baseRevision:
+          $ref: '#/components/schemas/Revision'
+        matchIds:
+          type: array
+          items:
+            $ref: '#/components/schemas/Id'
+          minItems: 1
+          maxItems: 9
+          uniqueItems: true
+        predictions:
+          type: array
+          items:
+            $ref: '#/components/schemas/Prediction'
+          minItems: 0
+          maxItems: 9
+      additionalProperties: false
+      description: >-
+        Alle Spiel-IDs exakt einmal, je Spiel höchstens ein Tipp, höchstens ein Joker. Weglassen eines Tipps
+        löscht ihn.
+    Goal:
+      type: object
+      required:
+        - id
+        - score
+      properties:
+        id:
+          $ref: '#/components/schemas/Id'
+        minute:
+          type: integer
+          minimum: 1
+          maximum: 200
+        scorer:
+          $ref: '#/components/schemas/Name'
+        score:
+          $ref: '#/components/schemas/Score'
+        ownGoal:
+          type: boolean
+        penalty:
+          type: boolean
+    Live:
+      type: object
+      required:
+        - score
+        - goals
+        - observedAt
+        - stale
+        - source
+      properties:
+        score:
+          anyOf:
+            - $ref: '#/components/schemas/Score'
+            - type: 'null'
+        minute:
+          type: integer
+          minimum: 1
+          maximum: 200
+        halfTime:
+          $ref: '#/components/schemas/Score'
+        goals:
+          type: array
+          items:
+            $ref: '#/components/schemas/Goal'
+        observedAt:
+          $ref: '#/components/schemas/Time'
+        stale:
+          type: boolean
+        source:
+          $ref: '#/components/schemas/Source'
+    Match:
+      type: object
+      required:
+        - id
+        - homeTeam
+        - awayTeam
+        - kickoff
+        - phase
+        - finalScore
+        - manualLock
+        - myPoints
+        - submissionCount
+      properties:
+        id:
+          $ref: '#/components/schemas/Id'
+        homeTeam:
+          $ref: '#/components/schemas/Team'
+        awayTeam:
+          $ref: '#/components/schemas/Team'
+        kickoff:
+          $ref: '#/components/schemas/Time'
+        phase:
+          $ref: '#/components/schemas/Phase'
+        finalScore:
+          anyOf:
+            - $ref: '#/components/schemas/Score'
+            - type: 'null'
+        finalSource:
+          $ref: '#/components/schemas/Source'
+        manualLock:
+          type: boolean
+        live:
+          $ref: '#/components/schemas/Live'
+        myPrediction:
+          $ref: '#/components/schemas/Prediction'
+        myPoints:
+          anyOf:
+            - $ref: '#/components/schemas/JokerPoints'
+            - type: 'null'
+        myProjectedPoints:
+          $ref: '#/components/schemas/JokerPoints'
+        submissionCount:
+          type: integer
+          minimum: 0
+      description: Endstand ausschließlich für bestätigte Spiele. Keine Projektion in myPoints.
+    Rank:
+      type: object
+      required:
+        - player
+        - points
+        - rank
+      properties:
+        player:
+          $ref: '#/components/schemas/Player'
+        points:
+          type: integer
+          minimum: 0
+        rank:
+          anyOf:
+            - type: integer
+              minimum: 1
+            - type: 'null'
+        projectedPoints:
+          type: integer
+          minimum: 0
+        projectedRank:
+          type: integer
+          minimum: 1
+    Board:
+      type: object
+      required:
+        - day
+        - matches
+        - dayRanking
+        - seasonRanking
+        - asOf
+        - revision
+        - nextPollSeconds
+      properties:
+        day:
+          $ref: '#/components/schemas/Day'
+        matches:
+          type: array
+          items:
+            $ref: '#/components/schemas/Match'
+          minItems: 0
+          maxItems: 9
+        dayRanking:
+          type: array
+          items:
+            $ref: '#/components/schemas/Rank'
+        seasonRanking:
+          type: array
+          items:
+            $ref: '#/components/schemas/Rank'
+        asOf:
+          $ref: '#/components/schemas/Time'
+        revision:
+          $ref: '#/components/schemas/Revision'
+        nextPollSeconds:
+          type: integer
+          minimum: 15
+          maximum: 86400
+      description: >-
+        Nur eigene Tipps. Projektionen nur nach Offenlegung und bei frischen Daten. Revision umfasst
+        Darstellung und Berechtigungen.
+    ComparisonEntry:
+      type: object
+      required:
+        - player
+        - points
+      properties:
+        player:
+          $ref: '#/components/schemas/Player'
+        prediction:
+          $ref: '#/components/schemas/Prediction'
+        points:
+          anyOf:
+            - $ref: '#/components/schemas/JokerPoints'
+            - type: 'null'
+        projectedPoints:
+          $ref: '#/components/schemas/JokerPoints'
+    Comparison:
+      type: object
+      required:
+        - matchId
+        - kind
+        - commonCount
+        - matchingCount
+        - bestPoints
+        - entries
+      properties:
+        matchId:
+          $ref: '#/components/schemas/Id'
+        kind:
+          $ref: '#/components/schemas/ComparisonKind'
+        commonPrediction:
+          $ref: '#/components/schemas/Score'
+        commonCount:
+          type: integer
+          minimum: 0
+        matchingCount:
+          type: integer
+          minimum: 0
+        bestPoints:
+          anyOf:
+            - $ref: '#/components/schemas/JokerPoints'
+            - type: 'null'
+        entries:
+          type: array
+          items:
+            $ref: '#/components/schemas/ComparisonEntry'
+    ComparisonKind:
+      type: string
+      enum:
+        - NO_PREDICTION
+        - BEST
+        - UNIQUE
+        - AGAINST_TREND
+        - WITH_GROUP
+    Ranking:
+      type: object
+      required:
+        - items
+        - asOf
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Rank'
+        asOf:
+          $ref: '#/components/schemas/Time'
+    Standing:
+      type: object
+      required:
+        - position
+        - team
+        - played
+        - won
+        - drawn
+        - lost
+        - goalsFor
+        - goalsAgainst
+        - difference
+        - points
+      properties:
+        position:
+          type: integer
+          minimum: 1
+        team:
+          $ref: '#/components/schemas/Team'
+        played:
+          type: integer
+          minimum: 0
+        won:
+          type: integer
+          minimum: 0
+        drawn:
+          type: integer
+          minimum: 0
+        lost:
+          type: integer
+          minimum: 0
+        goalsFor:
+          type: integer
+          minimum: 0
+        goalsAgainst:
+          type: integer
+          minimum: 0
+        difference:
+          type: integer
+        points:
+          type: integer
+    Standings:
+      type: object
+      required:
+        - items
+        - observedAt
+        - stale
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Standing'
+        observedAt:
+          $ref: '#/components/schemas/Time'
+        stale:
+          type: boolean
+    Distribution:
+      type: object
+      required:
+        - exact
+        - difference
+        - outcome
+        - miss
+      properties:
+        exact:
+          type: integer
+          minimum: 0
+        difference:
+          type: integer
+          minimum: 0
+        outcome:
+          type: integer
+          minimum: 0
+        miss:
+          type: integer
+          minimum: 0
+    Tendency:
+      type: object
+      required:
+        - home
+        - draw
+        - away
+      properties:
+        home:
+          type: integer
+          minimum: 0
+        draw:
+          type: integer
+          minimum: 0
+        away:
+          type: integer
+          minimum: 0
+    DayTotal:
+      type: object
+      required:
+        - number
+        - points
+        - cumulative
+      properties:
+        number:
+          type: integer
+          minimum: 1
+          maximum: 34
+        points:
+          type: integer
+          minimum: 0
+        cumulative:
+          type: integer
+          minimum: 0
+    Performance:
+      type: object
+      required:
+        - player
+        - total
+        - rank
+        - average
+        - quality
+        - tendency
+        - joker
+        - jokerBonus
+        - history
+      properties:
+        player:
+          $ref: '#/components/schemas/Player'
+        total:
+          type: integer
+          minimum: 0
+        rank:
+          anyOf:
+            - type: integer
+              minimum: 1
+            - type: 'null'
+        average:
+          anyOf:
+            - type: number
+              minimum: 0
+            - type: 'null'
+        best:
+          $ref: '#/components/schemas/DayTotal'
+        quality:
+          $ref: '#/components/schemas/Distribution'
+        tendency:
+          $ref: '#/components/schemas/Tendency'
+        joker:
+          $ref: '#/components/schemas/Distribution'
+        jokerBonus:
+          type: integer
+          minimum: 0
+        recentPoints:
+          type: integer
+          minimum: 0
+        formTrend:
+          $ref: '#/components/schemas/FormTrend'
+        history:
+          type: array
+          items:
+            $ref: '#/components/schemas/DayTotal'
+    FormTrend:
+      type: string
+      enum:
+        - UP
+        - DOWN
+        - FLAT
+    Statistics:
+      type: object
+      required:
+        - seasonId
+        - evaluatedDays
+        - fieldAverage
+        - players
+      properties:
+        seasonId:
+          $ref: '#/components/schemas/Id'
+        matchdayId:
+          $ref: '#/components/schemas/Id'
+        evaluatedDays:
+          type: integer
+          minimum: 0
+          maximum: 34
+        fieldAverage:
+          anyOf:
+            - type: number
+              minimum: 0
+            - type: 'null'
+        players:
+          type: array
+          items:
+            $ref: '#/components/schemas/Performance'
+    FeedbackInput:
+      type: object
+      required:
+        - category
+        - message
+      properties:
+        category:
+          $ref: '#/components/schemas/Category'
+        message:
+          $ref: '#/components/schemas/Note'
+      additionalProperties: false
+    Feedback:
+      type: object
+      required:
+        - id
+        - author
+        - category
+        - message
+        - status
+        - createdAt
+      properties:
+        id:
+          $ref: '#/components/schemas/Id'
+        author:
+          $ref: '#/components/schemas/Player'
+        category:
+          $ref: '#/components/schemas/Category'
+        message:
+          $ref: '#/components/schemas/Note'
+        status:
+          $ref: '#/components/schemas/FeedbackStatus'
+        createdAt:
+          $ref: '#/components/schemas/Time'
+    FeedbackPage:
+      type: object
+      required:
+        - items
+        - nextCursor
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Feedback'
+        nextCursor:
+          anyOf:
+            - $ref: '#/components/schemas/Id'
+            - type: 'null'
+    FeedbackChange:
+      type: object
+      required:
+        - status
+      properties:
+        status:
+          $ref: '#/components/schemas/FeedbackStatus'
+      additionalProperties: false
+    Settings:
+      type: object
+      required:
+        - registrationEnabled
+        - lateTipEditingEnabled
+      properties:
+        registrationEnabled:
+          type: boolean
+        lateTipEditingEnabled:
+          type: boolean
+      additionalProperties: false
+    AdminUser:
+      type: object
+      required:
+        - id
+        - nickname
+        - role
+        - blocked
+        - email
+        - name
+        - registeredAt
+        - predictionCount
+      properties:
+        id:
+          $ref: '#/components/schemas/Id'
+        nickname:
+          $ref: '#/components/schemas/Nickname'
+        role:
+          $ref: '#/components/schemas/Role'
+        blocked:
+          type: boolean
+        email:
+          $ref: '#/components/schemas/Email'
+        name:
+          $ref: '#/components/schemas/Name'
+        registeredAt:
+          $ref: '#/components/schemas/Time'
+        predictionCount:
+          type: integer
+          minimum: 0
+    Users:
+      type: object
+      required:
+        - total
+        - items
+        - nextCursor
+      properties:
+        total:
+          type: integer
+          minimum: 0
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/AdminUser'
+        nextCursor:
+          anyOf:
+            - $ref: '#/components/schemas/Id'
+            - type: 'null'
+    AccessChange:
+      type: object
+      required:
+        - role
+        - blocked
+        - currentPassword
+      properties:
+        role:
+          $ref: '#/components/schemas/Role'
+        blocked:
+          type: boolean
+        currentPassword:
+          $ref: '#/components/schemas/Password'
+      additionalProperties: false
+    ResultChange:
+      type: object
+      required:
+        - score
+        - reason
+        - currentPassword
+      properties:
+        score:
+          $ref: '#/components/schemas/Score'
+        reason:
+          $ref: '#/components/schemas/Note'
+        currentPassword:
+          $ref: '#/components/schemas/Password'
+      additionalProperties: false
+    ReleaseLock:
+      type: object
+      required:
+        - currentPassword
+        - reason
+      properties:
+        currentPassword:
+          $ref: '#/components/schemas/Password'
+        reason:
+          $ref: '#/components/schemas/Note'
+      additionalProperties: false
+    SyncResult:
+      type: object
+      required:
+        - matchdayId
+        - changed
+        - checkedAt
+      properties:
+        matchdayId:
+          $ref: '#/components/schemas/Id'
+        changed:
+          type: integer
+          minimum: 0
+          maximum: 9
+        checkedAt:
+          $ref: '#/components/schemas/Time'
+    Recalculation:
+      type: object
+      required:
+        - updatedTips
+      properties:
+        updatedTips:
+          type: integer
+          minimum: 0
+    NotificationSettings:
+      type: object
+      required:
+        - channels
+        - quietStart
+        - quietEnd
+        - timeZone
+        - leadMinutes
+        - showPrivate
+      properties:
+        channels:
+          type: array
+          items:
+            $ref: '#/components/schemas/Channel'
+          uniqueItems: true
+        quietStart:
+          anyOf:
+            - $ref: '#/components/schemas/Clock'
+            - type: 'null'
+        quietEnd:
+          anyOf:
+            - $ref: '#/components/schemas/Clock'
+            - type: 'null'
+        timeZone:
+          $ref: '#/components/schemas/Id'
+        leadMinutes:
+          type: integer
+          minimum: 5
+          maximum: 1440
+        showPrivate:
+          type: boolean
+      additionalProperties: false
+      description: IANA-Zeitzone, beide Uhrzeiten HH:mm oder beide null. Leere Liste deaktiviert Nachrichten.
+    PushRegistration:
+      type: object
+      required:
+        - token
+        - environment
+      properties:
+        token:
+          $ref: '#/components/schemas/Token'
+        environment:
+          $ref: '#/components/schemas/Environment'
+      additionalProperties: false
+    Environment:
+      type: string
+      enum:
+        - SANDBOX
+        - PRODUCTION
+    ActivityRegistration:
+      type: object
+      required:
+        - token
+        - environment
+        - matchdayId
+      properties:
+        token:
+          $ref: '#/components/schemas/Token'
+        environment:
+          $ref: '#/components/schemas/Environment'
+        matchdayId:
+          $ref: '#/components/schemas/Id'
+        matchId:
+          $ref: '#/components/schemas/Id'
+      additionalProperties: false
+  responses:
+    Error400:
+      description: BAD_REQUEST
+      headers:
+        Cache-Control:
+          required: true
+          schema:
+            type: string
+            enum:
+              - no-store
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    Error401:
+      description: INVALID_CREDENTIALS UNAUTHORIZED SESSION_REVOKED
+      headers:
+        Cache-Control:
+          required: true
+          schema:
+            type: string
+            enum:
+              - no-store
+        WWW-Authenticate:
+          schema:
+            type: string
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    Error403:
+      description: FORBIDDEN STEP_UP_REQUIRED REGISTRATION_CLOSED
+      headers:
+        Cache-Control:
+          required: true
+          schema:
+            type: string
+            enum:
+              - no-store
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    Error404:
+      description: NOT_FOUND
+      headers:
+        Cache-Control:
+          required: true
+          schema:
+            type: string
+            enum:
+              - no-store
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    Error409:
+      description: >-
+        CONFLICT ACCOUNT_CONFLICT STALE_REVISION FIXTURES_CHANGED DEADLINE_PASSED INACTIVE_MATCHDAY
+        COLOR_TAKEN LAST_ADMIN SEASON_HAS_TIPS SYNC_BUSY IDEMPOTENCY_CONFLICT
+      headers:
+        Cache-Control:
+          required: true
+          schema:
+            type: string
+            enum:
+              - no-store
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    Error413:
+      description: PAYLOAD_TOO_LARGE
+      headers:
+        Cache-Control:
+          required: true
+          schema:
+            type: string
+            enum:
+              - no-store
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    Error415:
+      description: UNSUPPORTED_MEDIA
+      headers:
+        Cache-Control:
+          required: true
+          schema:
+            type: string
+            enum:
+              - no-store
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    Error422:
+      description: INVALID_INPUT INVALID_JOKER
+      headers:
+        Cache-Control:
+          required: true
+          schema:
+            type: string
+            enum:
+              - no-store
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    Error429:
+      description: RATE_LIMITED
+      headers:
+        Cache-Control:
+          required: true
+          schema:
+            type: string
+            enum:
+              - no-store
+        Retry-After:
+          required: true
+          schema:
+            type: integer
+            minimum: 1
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    Error500:
+      description: INTERNAL_ERROR
+      headers:
+        Cache-Control:
+          required: true
+          schema:
+            type: string
+            enum:
+              - no-store
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    Error502:
+      description: PROVIDER_INVALID
+      headers:
+        Cache-Control:
+          required: true
+          schema:
+            type: string
+            enum:
+              - no-store
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    Error503:
+      description: PROVIDER_UNAVAILABLE
+      headers:
+        Cache-Control:
+          required: true
+          schema:
+            type: string
+            enum:
+              - no-store
+        Retry-After:
+          required: true
+          schema:
+            type: integer
+            minimum: 1
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Problem'
