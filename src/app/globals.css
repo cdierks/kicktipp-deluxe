@@ -295,12 +295,11 @@
 
   /* Mobile Navigation: transparentes Material, deckende Auswahl. */
   --mobile-glass-solid: var(--color-neutral-50);
-  --mobile-glass-background: color-mix(in oklch, var(--color-neutral-50) 20%, transparent);
+  --mobile-glass-background: color-mix(in oklch, var(--color-neutral-50) 48%, transparent);
   --mobile-glass-background-reduced: var(--color-neutral-50);
   --mobile-glass-border: var(--border);
   --mobile-dock-shadow: 0 3px 8px rgb(12 19 19 / 22%), 0 14px 28px rgb(12 19 19 / 32%);
   --mobile-dock-browser-shadow: 0 2px 4px rgb(12 19 19 / 22%), 0 -2px 12px -2px rgb(12 19 19 / 32%);
-  --mobile-indicator-shadow: 0 2px 6px rgb(12 19 19 / 24%);
 
   /* Bundesliga-Tabelle */
   --table-meister: var(--color-lime-300);
@@ -359,12 +358,11 @@
   --sidebar-muted: var(--color-neutral-400);
 
   --mobile-glass-solid: var(--color-neutral-950);
-  --mobile-glass-background: color-mix(in oklch, var(--color-neutral-950) 20%, transparent);
+  --mobile-glass-background: color-mix(in oklch, var(--color-neutral-950) 48%, transparent);
   --mobile-glass-background-reduced: var(--color-neutral-950);
   --mobile-glass-border: var(--border);
   --mobile-dock-shadow: 0 4px 10px rgb(0 0 0 / 65%), 0 18px 38px rgb(0 0 0 / 80%);
   --mobile-dock-browser-shadow: 0 2px 4px rgb(0 0 0 / 65%), 0 -2px 12px -2px rgb(0 0 0 / 60%);
-  --mobile-indicator-shadow: 0 3px 8px rgb(0 0 0 / 50%);
 
   --table-meister: var(--color-lime-300);
   --table-cl: var(--color-neon-400);
@@ -490,66 +488,67 @@
   bottom: max(8px, env(safe-area-inset-bottom));
   padding-left: max(12px, env(safe-area-inset-left));
   padding-right: max(12px, env(safe-area-inset-right));
+  --mobile-selection: color-mix(in srgb, var(--color-lime-300) 48%, transparent);
+  --dock-shadow: var(--mobile-dock-shadow);
 }
 
-.mobile-liquid-dock {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  width: 100%;
-  max-width: 30rem;
-  height: 72px;
-  padding: 6px;
-  border: 1px solid transparent;
-  border-radius: 999px;
-  background: var(--mobile-glass-background);
-  box-shadow: var(--mobile-dock-shadow);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
+.dark .mobile-bottom-navigation {
+  --mobile-selection: color-mix(in srgb, var(--color-lime-300) 22%, transparent);
 }
 
-/* Browser toolbars can leave only the minimum dock gap available for the shadow.
-   Let it fade within that space instead of cutting it off at the viewport edge. */
 @media (display-mode: browser) {
-  .mobile-liquid-dock {
-    box-shadow: var(--mobile-dock-browser-shadow);
-  }
+  .mobile-bottom-navigation { --dock-shadow: var(--mobile-dock-browser-shadow); }
 }
 
-.mobile-bottom-nav-grid { position: relative; z-index: 1; display: grid; height: 100%; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
-
-.mobile-bottom-indicator {
-  position: absolute;
-  inset: 0 auto 0 0;
-  width: calc((100% - 12px) / 4);
-  pointer-events: none;
-}
-
-.mobile-bottom-indicator-surface {
-  position: absolute;
-  inset: 0;
+.mobile-liquid-dock:is(.lg-track, .mobile-bottom-nav-grid) {
+  display: grid;
+  width: 100%;
+  height: 64px;
   border-radius: 999px;
-  background: var(--color-lime-300);
-  box-shadow: var(--mobile-indicator-shadow);
+  font-family: inherit;
+  font-size: clamp(10px, 3.2vw, 12px);
+  font-weight: 500;
+  letter-spacing: normal;
+  line-height: 1.1;
+}
+
+.mobile-liquid-dock.lg-track {
+  --lg-pad: 6px;
+  --lg-item-h: 52px;
+  --lg-item-w: 0px;
+  --lg-fg: var(--foreground);
+  --lg-accent: var(--primary-readable);
+  --lg-track-selection: var(--mobile-selection);
+  --lg-clear-lens-fill: color-mix(in srgb, var(--color-lime-300) 12%, transparent);
+  --lg-navigation-fill: var(--mobile-glass-background);
+  --lg-glass-shadow: var(--dock-shadow);
+  --lg-blur: 14px;
+}
+
+.mobile-liquid-dock.lg-track--tabbar .lg-track__item {
+  padding-inline: 0;
+}
+
+.mobile-liquid-dock .lg-track__item[aria-selected=true] { font-weight: 600; }
+
+.mobile-bottom-nav-grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  padding: 6px 10px;
+  background: var(--mobile-glass-background);
+  box-shadow: var(--dock-shadow), inset 0 0 0 0.5px var(--mobile-glass-border);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
 }
 
 .mobile-bottom-tab {
-  min-height: 58px;
   gap: 2px;
   border-radius: 999px;
   color: var(--foreground);
-  transition:
-    color 160ms cubic-bezier(0.22, 1, 0.36, 1),
-    background-color 160ms cubic-bezier(0.22, 1, 0.36, 1),
-    transform 120ms cubic-bezier(0.22, 1, 0.36, 1);
   -webkit-tap-highlight-color: transparent;
   touch-action: manipulation;
 }
 
-.mobile-bottom-tab:hover:not([data-active="true"]) { background: color-mix(in oklch, var(--foreground) 8%, transparent); }
-.mobile-bottom-tab[data-active="true"] {
-  color: var(--color-board);
-}
+.mobile-bottom-tab:hover { background: color-mix(in oklch, var(--foreground) 8%, transparent); }
 .mobile-bottom-badge { position: absolute; top: -5px; right: -13px; display: inline-flex; min-width: 18px; height: 18px; align-items: center; justify-content: center; padding-inline: 3px; border-radius: 999px; background: var(--color-coral-400); color: var(--color-board); font-size: 10px; font-weight: 700; line-height: 1; }
 
 .mobile-bottom-tab:active {
@@ -674,17 +673,13 @@ a.mobile-matchday-arrow:hover {
   }
 }
 
-@media (prefers-contrast: more) {
-  .mobile-liquid-dock {
-    border-color: var(--foreground);
+@media (prefers-contrast: more), (prefers-reduced-transparency: reduce) {
+  .mobile-bottom-nav-grid, .mobile-liquid-dock > .lg-track__glass {
     background: var(--mobile-glass-solid);
+    outline: 1px solid var(--foreground);
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
   }
-}
-
-@media (prefers-reduced-transparency: reduce) {
-  .mobile-liquid-dock { background: var(--mobile-glass-solid); backdrop-filter: none; -webkit-backdrop-filter: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {

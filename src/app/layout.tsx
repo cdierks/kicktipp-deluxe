@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next'
 import { appleIconUrl } from '@/apple-icon.mjs'
 import '@fontsource-variable/mona-sans/wdth.css'
+import '@zakisheriff/liquid-glass/styles.css'
 import './globals.css'
 import { Providers } from '@/components/providers'
 import { Toaster } from '@/components/ui/sonner'
