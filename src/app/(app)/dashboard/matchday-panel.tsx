@@ -27,7 +27,6 @@ import {
   IconChevronLeft,
   IconChevronRight,
   IconPencil,
-  IconX,
 } from '@/components/app-icons'
 import type {
   MatchdayComparisonType,
@@ -226,12 +225,12 @@ function MobileMatchDetails({ match }: { match: MatchdayMatchRow }) {
   ] : []
 
   return <>
-    <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3 px-5 pb-5 text-center">
+    <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3 px-5 pb-5 pt-4 text-center">
       <div className="flex min-w-0 flex-col items-center gap-2">{home && <ClubIcon src={home.iconUrl} fallbackSrc={home.iconSourceUrl} label={home.name} className="size-10 object-contain" />}<span className="line-clamp-2 text-sm leading-5">{match.teams.home}</span></div>
       <Scoreboard result={match.result} live={match.status === 'LIVE'} large />
       <div className="flex min-w-0 flex-col items-center gap-2">{away && <ClubIcon src={away.iconUrl} fallbackSrc={away.iconSourceUrl} label={away.name} className="size-10 object-contain" />}<span className="line-clamp-2 text-sm leading-5">{match.teams.away}</span></div>
     </div>
-    <div className="mx-4 grid grid-cols-3 gap-2 rounded-2xl bg-muted px-4 py-3">
+    <div className="matchday-sheet-summary mx-4 grid grid-cols-3 gap-2 rounded-2xl px-4 py-3">
       <div><p className="text-xs text-muted-foreground">Dein Tipp</p><p className="mt-1 font-wide text-xl">{match.myPrediction ?? '–'}</p></div>
       <div><p className="text-xs text-muted-foreground">Punkte</p><div className="mt-1 flex items-center gap-1"><PointsBadge points={match.myPoints} isJoker={match.usedJoker} />{match.usedJoker && <JokerMark compact />}</div></div>
       <div className="min-w-0"><p className="text-xs text-muted-foreground">Dein Status</p><p className="mt-1 text-sm leading-5">{match.details.myStatus}</p></div>
@@ -251,7 +250,7 @@ function MobileMatchDetails({ match }: { match: MatchdayMatchRow }) {
     </section>
     <section className="px-5 pb-5" aria-labelledby="mobile-field-tips">
       <div className="mb-2 flex items-center justify-between gap-3"><h3 id="mobile-field-tips" className="text-sm font-semibold">Tipps im Feld</h3><span className="text-xs text-muted-foreground">{match.details.submissionCount} von {match.details.participantPredictions.length} abgegeben</span></div>
-      <ParticipantPredictionList predictions={match.details.participantPredictions} revealComparison={match.details.revealComparison} className="rounded-none bg-card" />
+      <ParticipantPredictionList predictions={match.details.participantPredictions} revealComparison={match.details.revealComparison} className="rounded-none bg-transparent" />
     </section>
   </>
 }
@@ -475,7 +474,7 @@ export function MatchListTableDesktop({ matches }: { matches: MatchdayMatchRow[]
 }
 
 export function MatchListMobile({ matches }: { matches: MatchdayMatchRow[] }) {
-  const [selected, setSelected] = useState<MatchdayMatchRow | null>(null)
+  const [selection, setSelection] = useState<{ match: MatchdayMatchRow; trigger: HTMLButtonElement } | null>(null)
   const formatter = new Intl.DateTimeFormat('de-DE', { weekday: 'long', day: '2-digit', month: '2-digit', timeZone: 'Europe/Berlin' })
   let previousDay = ''
   return <section className="matchday-list-mobile" aria-label="Alle Spiele">
@@ -488,7 +487,7 @@ export function MatchListMobile({ matches }: { matches: MatchdayMatchRow[] }) {
       const away = getClubByName(match.teams.away)
       return <Fragment key={match.id}>
         {showDay && <h3 className="matchday-mobile-day">{day}</h3>}
-        <button type="button" onClick={() => setSelected(match)} aria-label={`Details zu ${match.teams.home} gegen ${match.teams.away} öffnen`} className="matchday-mobile-game">
+        <button type="button" onClick={event => setSelection({ match, trigger: event.currentTarget })} aria-label={`Details zu ${match.teams.home} gegen ${match.teams.away} öffnen`} className="matchday-mobile-game">
           <span className="matchday-mobile-game-main">
             <span className="matchday-mobile-time"><span>{match.kickoffShortLabel}</span><small className={cn(match.status === 'LIVE' && 'matchday-live-status')}>{match.status === 'LIVE' && <i aria-hidden="true" />}{getRowStatusLabel(match.status)}</small></span>
             <span className="matchday-mobile-teams"><span>{home && <ClubIcon src={home.iconUrl} fallbackSrc={home.iconSourceUrl} label={home.name} className="matchday-club-icon" />}<span>{home?.shortName ?? match.teams.home}</span></span><span>{away && <ClubIcon src={away.iconUrl} fallbackSrc={away.iconSourceUrl} label={away.name} className="matchday-club-icon" />}<span>{away?.shortName ?? match.teams.away}</span></span></span>
@@ -499,7 +498,22 @@ export function MatchListMobile({ matches }: { matches: MatchdayMatchRow[] }) {
         </button>
       </Fragment>
     })}
-    <MobileBottomSheet open={selected !== null} onOpenChange={open => { if (!open) setSelected(null) }} title={selected ? `${selected.teams.home} gegen ${selected.teams.away}` : 'Spiel'} header={selected && <div className="flex items-center justify-between px-5 pb-1 pt-4 text-sm text-secondary-text"><span>{formatAppDate(selected.kickoff, { weekday: 'long', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })} · {selected.status === 'FINISHED' ? 'Endstand' : getRowStatusLabel(selected.status)}</span><button type="button" onClick={() => setSelected(null)} aria-label="Details schließen" className="flex size-11 items-center justify-center rounded-lg text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"><IconX className="size-5" /></button></div>}>{selected && <MobileMatchDetails match={selected} />}</MobileBottomSheet>
+    {selection && (
+      <MobileBottomSheet
+        key={selection.match.id}
+        title={`${selection.match.teams.home} gegen ${selection.match.teams.away}`}
+        trigger={selection.trigger}
+        onDismiss={() => setSelection(current => current === selection ? null : current)}
+        header={
+          <span>
+            {formatAppDate(selection.match.kickoff, { weekday: 'long', day: '2-digit', month: '2-digit', hour: '2-digit' })}
+            {' · '}{getRowStatusLabel(selection.match.status)}
+          </span>
+        }
+      >
+        <MobileMatchDetails match={selection.match} />
+      </MobileBottomSheet>
+    )}
   </section>
 }
 
