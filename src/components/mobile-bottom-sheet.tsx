@@ -13,6 +13,17 @@ type MobileBottomSheetProps = {
   onDismiss: () => void
 }
 
+// GlassSheet owns the scroll container and keeps it mounted during dismissal.
+function trackSheetScroll(header: HTMLDivElement | null) {
+  const sheet = header?.closest('.lg-sheet')
+  if (!header || !sheet) return
+
+  const update = () => header.toggleAttribute('data-scrolled', sheet.scrollTop > 0)
+  update()
+  sheet.addEventListener('scroll', update, { passive: true })
+  return () => sheet.removeEventListener('scroll', update)
+}
+
 export function MobileBottomSheet({ title, header, children, trigger, onDismiss }: MobileBottomSheetProps) {
   const [open, setOpen] = useState(true)
   const close = () => setOpen(false)
@@ -43,7 +54,7 @@ export function MobileBottomSheet({ title, header, children, trigger, onDismiss 
           }
         }}
       >
-        <div className="matchday-sheet-header flex items-center justify-between gap-2 px-5 pb-1 text-sm text-secondary-text">
+        <div ref={trackSheetScroll} className="matchday-sheet-header flex items-center justify-between gap-2 px-5 pb-1 text-sm text-secondary-text">
           {header}
           <button type="button" onClick={close} aria-label="Details schließen" className="flex size-11 shrink-0 items-center justify-center rounded-lg text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
             <IconX className="size-5" />
